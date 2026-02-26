@@ -1,50 +1,865 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import React, { useState, useEffect, Suspense, useCallback } from "react";
+import { BrowserRouter, Routes, Route, useNavigate, useSearchParams } from "react-router-dom";
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls, Box, PerspectiveCamera } from "@react-three/drei";
+import { 
+  Key, Gamepad2, Cog, Sparkles, Wrench, QrCode, 
+  Download, Heart, Search, ArrowLeft, ChevronRight,
+  Loader2, RefreshCw, Scale3D, Layers, Box as BoxIcon
+} from "lucide-react";
 import axios from "axios";
+import "@/App.css";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+// Icon mapping
+const CATEGORY_ICONS = {
+  keychain: Key,
+  miniature: Gamepad2,
+  mechanical: Cog,
+  decoration: Sparkles,
+  tools: Wrench,
+  qrcode: QrCode,
+};
+
+// 3D Preview Component
+const Model3DPreview = ({ isRotating = true }) => {
+  return (
+    <Canvas>
+      <PerspectiveCamera makeDefault position={[3, 3, 3]} />
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[5, 5, 5]} intensity={0.8} color="#00F0FF" />
+      <spotLight position={[-5, 5, 0]} intensity={0.5} color="#BD00FF" />
+      <Box args={[1.5, 1.5, 1.5]}>
+        <meshStandardMaterial
+          color="#1a1a1a"
+          wireframe={true}
+          emissive="#00F0FF"
+          emissiveIntensity={0.3}
+        />
+      </Box>
+      <OrbitControls autoRotate={isRotating} autoRotateSpeed={2} enableZoom={true} />
+      <gridHelper args={[10, 10, "#27272A", "#27272A"]} />
+    </Canvas>
+  );
+};
+
+// Theme Selection Page
+const ThemeSelector = () => {
+  const navigate = useNavigate();
+  const [themes, setThemes] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    helloWorldApi();
+    const fetchThemes = async () => {
+      try {
+        const response = await axios.get(`${API}/themes`);
+        setThemes(response.data);
+      } catch (error) {
+        console.error("Error fetching themes:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchThemes();
   }, []);
 
+  const handleThemeSelect = (themeId) => {
+    navigate(`/catalog?theme=${themeId}`);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-void flex items-center justify-center">
+        <Loader2 className="w-12 h-12 text-cyan-400 animate-spin" />
+      </div>
+    );
+  }
+
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
+    <div className="min-h-screen bg-void">
+      {/* Header */}
+      <header className="p-6 md:p-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center">
+              <Layers className="w-6 h-6 text-black" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight neon-cyan">BAMBU CATALOG</h1>
+              <p className="text-zinc-500 text-sm tracking-widest uppercase">Modèles 3D • Prêts à imprimer</p>
+            </div>
+          </div>
+        </div>
       </header>
+
+      {/* Hero Section */}
+      <section className="px-6 md:px-8 py-12">
+        <div className="max-w-7xl mx-auto text-center">
+          <h2 className="text-4xl md:text-6xl font-bold mb-4 tracking-tight">
+            <span className="text-white">Choisissez votre </span>
+            <span className="neon-purple">thème</span>
+          </h2>
+          <p className="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto mb-12">
+            Explorez notre catalogue de modèles 3D organisés par univers. 
+            Téléchargez les fichiers STL directement pour votre Bambu Lab.
+          </p>
+        </div>
+      </section>
+
+      {/* Theme Grid */}
+      <section className="px-6 md:px-8 pb-20">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {themes.map((theme, index) => (
+            <button
+              key={theme.id}
+              data-testid={`theme-card-${theme.id}`}
+              onClick={() => handleThemeSelect(theme.id)}
+              className="group relative overflow-hidden rounded-2xl h-72 card-hover border border-zinc-800"
+              style={{ animationDelay: `${index * 100}ms` }}
+            >
+              {/* Background Image */}
+              <div 
+                className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                style={{ backgroundImage: `url(${theme.image_url})` }}
+              />
+              
+              {/* Gradient Overlay */}
+              <div className="absolute inset-0 theme-card-overlay" />
+              
+              {/* Colored Border Accent */}
+              <div 
+                className="absolute bottom-0 left-0 right-0 h-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                style={{ background: theme.color }}
+              />
+              
+              {/* Content */}
+              <div className="absolute bottom-0 left-0 right-0 p-6 text-left">
+                <h3 className="text-2xl font-bold text-white mb-2 font-['Space_Grotesk']">
+                  {theme.name_fr}
+                </h3>
+                <p className="text-zinc-400 text-sm line-clamp-2">
+                  {theme.description}
+                </p>
+                <div className="flex items-center gap-2 mt-4 text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="text-sm uppercase tracking-wider">Explorer</span>
+                  <ChevronRight className="w-4 h-4" />
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Stats Bar */}
+      <section className="px-6 md:px-8 pb-12">
+        <div className="max-w-7xl mx-auto glass rounded-xl border border-zinc-800 p-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div>
+              <div className="text-3xl font-bold neon-cyan">500+</div>
+              <div className="text-xs uppercase tracking-widest text-zinc-500">Modèles</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold neon-purple">6</div>
+              <div className="text-xs uppercase tracking-widest text-zinc-500">Thèmes</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold text-white">STL</div>
+              <div className="text-xs uppercase tracking-widest text-zinc-500">Format</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold text-pink-500">100%</div>
+              <div className="text-xs uppercase tracking-widest text-zinc-500">Gratuit</div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
 
+// Catalog Page
+const CatalogPage = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const themeParam = searchParams.get("theme") || "all";
+  
+  const [models, setModels] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [themes, setThemes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedModel, setSelectedModel] = useState(null);
+  const [scale, setScale] = useState(1.0);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [modelsRes, categoriesRes, themesRes] = await Promise.all([
+          axios.get(`${API}/models`, { params: { theme: themeParam, category: selectedCategory } }),
+          axios.get(`${API}/categories`),
+          axios.get(`${API}/themes`)
+        ]);
+        setModels(modelsRes.data);
+        setCategories(categoriesRes.data);
+        setThemes(themesRes.data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [themeParam, selectedCategory]);
+
+  const currentTheme = themes.find(t => t.id === themeParam);
+
+  const filteredModels = models.filter(model => 
+    searchQuery === "" || model.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handleDownload = async (modelId) => {
+    try {
+      const response = await axios.get(`${API}/download/${modelId}`, {
+        params: { scale },
+        responseType: "blob"
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `model_${modelId}.stl`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download error:", error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-void flex items-center justify-center">
+        <Loader2 className="w-12 h-12 text-cyan-400 animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-void">
+      {/* Header */}
+      <header className="p-6 md:p-8 border-b border-zinc-800">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between mb-6">
+            <button
+              data-testid="back-to-themes"
+              onClick={() => navigate("/")}
+              className="flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5" />
+              <span className="text-sm uppercase tracking-wider">Retour aux thèmes</span>
+            </button>
+            
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center">
+                <Layers className="w-5 h-5 text-black" />
+              </div>
+              <span className="text-xl font-bold neon-cyan hidden md:block">BAMBU CATALOG</span>
+            </div>
+          </div>
+
+          {/* Theme Title */}
+          <div className="flex items-center gap-4 mb-6">
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+              {currentTheme?.name_fr || "Tous les modèles"}
+            </h1>
+            {currentTheme && (
+              <div 
+                className="w-4 h-4 rounded-full"
+                style={{ background: currentTheme.color }}
+              />
+            )}
+          </div>
+
+          {/* Search Bar */}
+          <div className="relative max-w-md">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-zinc-500" />
+            <input
+              data-testid="search-input"
+              type="text"
+              placeholder="Rechercher un modèle..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 rounded-lg input-cyber"
+            />
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto p-6 md:p-8">
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Sidebar - Categories */}
+          <aside className="lg:w-64 flex-shrink-0">
+            <h3 className="text-xs uppercase tracking-widest text-zinc-500 mb-4">Catégories</h3>
+            <div className="space-y-2">
+              <button
+                data-testid="category-all"
+                onClick={() => setSelectedCategory(null)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                  selectedCategory === null 
+                    ? "bg-cyan-500/10 border border-cyan-500/50 text-cyan-400" 
+                    : "glass border border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                }`}
+              >
+                <BoxIcon className="w-5 h-5" />
+                <span className="text-sm">Tous</span>
+              </button>
+              
+              {categories.map((category) => {
+                const Icon = CATEGORY_ICONS[category.id] || BoxIcon;
+                return (
+                  <button
+                    key={category.id}
+                    data-testid={`category-${category.id}`}
+                    onClick={() => setSelectedCategory(category.id)}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                      selectedCategory === category.id 
+                        ? "bg-cyan-500/10 border border-cyan-500/50 text-cyan-400" 
+                        : "glass border border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span className="text-sm">{category.name_fr}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Generator Section */}
+            <div className="mt-8">
+              <h3 className="text-xs uppercase tracking-widest text-zinc-500 mb-4">Générateurs</h3>
+              <div className="space-y-2">
+                <button
+                  data-testid="generator-qrcode"
+                  onClick={() => navigate("/generator/qrcode")}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg glass border border-zinc-800 text-zinc-400 hover:border-purple-500 hover:text-purple-400 transition-all"
+                >
+                  <QrCode className="w-5 h-5" />
+                  <span className="text-sm">QR Code 3D</span>
+                </button>
+                <button
+                  data-testid="generator-keychain"
+                  onClick={() => navigate("/generator/keychain")}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg glass border border-zinc-800 text-zinc-400 hover:border-purple-500 hover:text-purple-400 transition-all"
+                >
+                  <Key className="w-5 h-5" />
+                  <span className="text-sm">Porte-clés</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Content - Models Grid */}
+          <main className="flex-1">
+            <div className="flex items-center justify-between mb-6">
+              <p className="text-zinc-500 text-sm">
+                {filteredModels.length} modèle{filteredModels.length !== 1 ? "s" : ""} trouvé{filteredModels.length !== 1 ? "s" : ""}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {filteredModels.map((model) => (
+                <div
+                  key={model.id}
+                  data-testid={`model-card-${model.id}`}
+                  className="group glass rounded-xl border border-zinc-800 overflow-hidden card-hover cursor-pointer"
+                  onClick={() => setSelectedModel(model)}
+                >
+                  {/* Thumbnail */}
+                  <div className="relative h-48 overflow-hidden">
+                    <img
+                      src={model.thumbnail_url}
+                      alt={model.name}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                    
+                    {/* Badge */}
+                    <div className="absolute top-3 left-3">
+                      <span className="badge">{model.category}</span>
+                    </div>
+                  </div>
+
+                  {/* Content */}
+                  <div className="p-4">
+                    <h3 className="text-lg font-bold text-white mb-1 font-['Space_Grotesk'] line-clamp-1">
+                      {model.name}
+                    </h3>
+                    <p className="text-zinc-500 text-sm line-clamp-2 mb-4">
+                      {model.description}
+                    </p>
+
+                    {/* Stats */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-1 text-zinc-500 text-sm">
+                          <Heart className="w-4 h-4" />
+                          <span>{model.likes}</span>
+                        </div>
+                        <div className="flex items-center gap-1 text-zinc-500 text-sm">
+                          <Download className="w-4 h-4" />
+                          <span>{model.downloads}</span>
+                        </div>
+                      </div>
+                      
+                      <button
+                        data-testid={`download-btn-${model.id}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownload(model.id);
+                        }}
+                        className="px-3 py-1.5 rounded-lg btn-primary text-xs"
+                      >
+                        STL
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </main>
+        </div>
+      </div>
+
+      {/* Model Detail Modal */}
+      {selectedModel && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          onClick={() => setSelectedModel(null)}
+        >
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+          
+          <div 
+            className="relative w-full max-w-4xl glass rounded-2xl border border-zinc-800 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="grid md:grid-cols-2">
+              {/* 3D Preview */}
+              <div className="h-80 md:h-[500px] canvas-container border-b md:border-b-0 md:border-r border-zinc-800">
+                <Model3DPreview />
+              </div>
+
+              {/* Details */}
+              <div className="p-6 md:p-8">
+                <button
+                  data-testid="close-modal"
+                  onClick={() => setSelectedModel(null)}
+                  className="absolute top-4 right-4 text-zinc-500 hover:text-white"
+                >
+                  ✕
+                </button>
+
+                <span className="badge mb-4 inline-block">{selectedModel.category}</span>
+                <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
+                  {selectedModel.name}
+                </h2>
+                <p className="text-zinc-400 mb-6">{selectedModel.description}</p>
+
+                {/* Stats */}
+                <div className="flex items-center gap-6 mb-8">
+                  <div className="flex items-center gap-2">
+                    <Heart className="w-5 h-5 text-pink-500" />
+                    <span className="text-white font-bold">{selectedModel.likes}</span>
+                    <span className="text-zinc-500 text-sm">likes</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Download className="w-5 h-5 text-cyan-400" />
+                    <span className="text-white font-bold">{selectedModel.downloads}</span>
+                    <span className="text-zinc-500 text-sm">téléchargements</span>
+                  </div>
+                </div>
+
+                {/* Scale Control */}
+                <div className="mb-6">
+                  <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                    Échelle
+                  </label>
+                  <div className="flex items-center gap-4">
+                    <Scale3D className="w-5 h-5 text-zinc-500" />
+                    <input
+                      data-testid="scale-slider"
+                      type="range"
+                      min="0.5"
+                      max="3"
+                      step="0.1"
+                      value={scale}
+                      onChange={(e) => setScale(parseFloat(e.target.value))}
+                      className="flex-1 accent-cyan-500"
+                    />
+                    <span className="text-cyan-400 font-mono w-16 text-right">{scale.toFixed(1)}x</span>
+                  </div>
+                </div>
+
+                {/* Download Button */}
+                <button
+                  data-testid="download-stl-button"
+                  onClick={() => handleDownload(selectedModel.id)}
+                  className="w-full py-4 rounded-lg btn-primary text-lg flex items-center justify-center gap-3"
+                >
+                  <Download className="w-6 h-6" />
+                  Télécharger STL
+                </button>
+
+                <p className="text-zinc-600 text-xs text-center mt-4">
+                  Fichier prêt pour Bambu Studio
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// QR Code Generator Page
+const QRCodeGenerator = () => {
+  const navigate = useNavigate();
+  const [text, setText] = useState("");
+  const [size, setSize] = useState(50);
+  const [depth, setDepth] = useState(2);
+  const [baseHeight, setBaseHeight] = useState(2);
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerate = async () => {
+    if (!text.trim()) return;
+    
+    setGenerating(true);
+    try {
+      const response = await axios.post(
+        `${API}/generate/qrcode`,
+        { text, size, depth, base_height: baseHeight },
+        { responseType: "blob" }
+      );
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `qrcode_${text.replace(/[^a-z0-9]/gi, "_")}.stl`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Generation error:", error);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-void">
+      {/* Header */}
+      <header className="p-6 md:p-8 border-b border-zinc-800">
+        <div className="max-w-4xl mx-auto">
+          <button
+            data-testid="back-to-catalog"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-6"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm uppercase tracking-wider">Retour</span>
+          </button>
+          
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            Générateur <span className="neon-purple">QR Code 3D</span>
+          </h1>
+          <p className="text-zinc-400 mt-2">
+            Créez un QR code personnalisé en 3D, prêt à imprimer
+          </p>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto p-6 md:p-8">
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Preview */}
+          <div className="h-80 md:h-[400px] glass rounded-xl border border-zinc-800 canvas-container">
+            <Model3DPreview />
+          </div>
+
+          {/* Controls */}
+          <div className="space-y-6">
+            {/* Text Input */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Contenu du QR Code
+              </label>
+              <input
+                data-testid="qrcode-text-input"
+                type="text"
+                placeholder="URL ou texte..."
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                className="w-full px-4 py-3 rounded-lg input-cyber"
+              />
+            </div>
+
+            {/* Size */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Taille: {size}mm
+              </label>
+              <input
+                data-testid="qrcode-size-slider"
+                type="range"
+                min="30"
+                max="100"
+                value={size}
+                onChange={(e) => setSize(parseInt(e.target.value))}
+                className="w-full accent-cyan-500"
+              />
+            </div>
+
+            {/* Depth */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Profondeur: {depth}mm
+              </label>
+              <input
+                data-testid="qrcode-depth-slider"
+                type="range"
+                min="1"
+                max="5"
+                step="0.5"
+                value={depth}
+                onChange={(e) => setDepth(parseFloat(e.target.value))}
+                className="w-full accent-purple-500"
+              />
+            </div>
+
+            {/* Base Height */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Hauteur base: {baseHeight}mm
+              </label>
+              <input
+                data-testid="qrcode-base-slider"
+                type="range"
+                min="1"
+                max="5"
+                step="0.5"
+                value={baseHeight}
+                onChange={(e) => setBaseHeight(parseFloat(e.target.value))}
+                className="w-full accent-pink-500"
+              />
+            </div>
+
+            {/* Generate Button */}
+            <button
+              data-testid="generate-qrcode-button"
+              onClick={handleGenerate}
+              disabled={!text.trim() || generating}
+              className="w-full py-4 rounded-lg btn-primary text-lg flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {generating ? (
+                <Loader2 className="w-6 h-6 animate-spin" />
+              ) : (
+                <Download className="w-6 h-6" />
+              )}
+              {generating ? "Génération..." : "Générer & Télécharger STL"}
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// Keychain Generator Page
+const KeychainGenerator = () => {
+  const navigate = useNavigate();
+  const [text, setText] = useState("");
+  const [width, setWidth] = useState(60);
+  const [height, setHeight] = useState(25);
+  const [depth, setDepth] = useState(3);
+  const [holeDiameter, setHoleDiameter] = useState(4);
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerate = async () => {
+    if (!text.trim()) return;
+    
+    setGenerating(true);
+    try {
+      const response = await axios.post(
+        `${API}/generate/keychain`,
+        { text, width, height, depth, hole_diameter: holeDiameter },
+        { responseType: "blob" }
+      );
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `keychain_${text.replace(/[^a-z0-9]/gi, "_")}.stl`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Generation error:", error);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-void">
+      {/* Header */}
+      <header className="p-6 md:p-8 border-b border-zinc-800">
+        <div className="max-w-4xl mx-auto">
+          <button
+            data-testid="back-to-catalog-keychain"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-6"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm uppercase tracking-wider">Retour</span>
+          </button>
+          
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            Générateur <span className="neon-cyan">Porte-clés</span>
+          </h1>
+          <p className="text-zinc-400 mt-2">
+            Créez un porte-clés personnalisé avec votre texte
+          </p>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto p-6 md:p-8">
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Preview */}
+          <div className="h-80 md:h-[400px] glass rounded-xl border border-zinc-800 canvas-container">
+            <Model3DPreview />
+          </div>
+
+          {/* Controls */}
+          <div className="space-y-6">
+            {/* Text Input */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Texte du porte-clés
+              </label>
+              <input
+                data-testid="keychain-text-input"
+                type="text"
+                placeholder="Votre texte..."
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                className="w-full px-4 py-3 rounded-lg input-cyber"
+                maxLength={20}
+              />
+              <p className="text-zinc-600 text-xs mt-1">{text.length}/20 caractères</p>
+            </div>
+
+            {/* Dimensions */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Largeur: {width}mm
+                </label>
+                <input
+                  data-testid="keychain-width-slider"
+                  type="range"
+                  min="40"
+                  max="100"
+                  value={width}
+                  onChange={(e) => setWidth(parseInt(e.target.value))}
+                  className="w-full accent-cyan-500"
+                />
+              </div>
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Hauteur: {height}mm
+                </label>
+                <input
+                  data-testid="keychain-height-slider"
+                  type="range"
+                  min="15"
+                  max="50"
+                  value={height}
+                  onChange={(e) => setHeight(parseInt(e.target.value))}
+                  className="w-full accent-cyan-500"
+                />
+              </div>
+            </div>
+
+            {/* Depth */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Épaisseur: {depth}mm
+              </label>
+              <input
+                data-testid="keychain-depth-slider"
+                type="range"
+                min="2"
+                max="6"
+                step="0.5"
+                value={depth}
+                onChange={(e) => setDepth(parseFloat(e.target.value))}
+                className="w-full accent-purple-500"
+              />
+            </div>
+
+            {/* Hole Diameter */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Diamètre trou: {holeDiameter}mm
+              </label>
+              <input
+                data-testid="keychain-hole-slider"
+                type="range"
+                min="3"
+                max="8"
+                step="0.5"
+                value={holeDiameter}
+                onChange={(e) => setHoleDiameter(parseFloat(e.target.value))}
+                className="w-full accent-pink-500"
+              />
+            </div>
+
+            {/* Generate Button */}
+            <button
+              data-testid="generate-keychain-button"
+              onClick={handleGenerate}
+              disabled={!text.trim() || generating}
+              className="w-full py-4 rounded-lg btn-primary text-lg flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {generating ? (
+                <Loader2 className="w-6 h-6 animate-spin" />
+              ) : (
+                <Download className="w-6 h-6" />
+              )}
+              {generating ? "Génération..." : "Générer & Télécharger STL"}
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// Main App
 function App() {
   return (
     <div className="App">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/" element={<ThemeSelector />} />
+          <Route path="/catalog" element={<CatalogPage />} />
+          <Route path="/generator/qrcode" element={<QRCodeGenerator />} />
+          <Route path="/generator/keychain" element={<KeychainGenerator />} />
         </Routes>
       </BrowserRouter>
     </div>
