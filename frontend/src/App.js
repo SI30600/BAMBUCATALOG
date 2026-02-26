@@ -492,11 +492,14 @@ const CatalogPage = () => {
                     <input
                       data-testid="scale-slider"
                       type="range"
-                      min="0.5"
-                      max="3"
-                      step="0.1"
+                      min={0.5}
+                      max={3}
+                      step={0.1}
                       value={scale}
-                      onChange={(e) => setScale(parseFloat(e.target.value))}
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        if (!isNaN(val)) setScale(val);
+                      }}
                       className="flex-1 accent-cyan-500"
                     />
                     <span className="text-cyan-400 font-mono w-16 text-right">{scale.toFixed(1)}x</span>
