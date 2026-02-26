@@ -1,7 +1,7 @@
 import React, { useState, useEffect, Suspense, useCallback } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useSearchParams } from "react-router-dom";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Box, PerspectiveCamera } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { 
   Key, Gamepad2, Cog, Sparkles, Wrench, QrCode, 
   Download, Heart, Search, ArrowLeft, ChevronRight,
