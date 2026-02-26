@@ -1,0 +1,134 @@
+{
+  "identity": {
+    "persona": "E1: The Anti-AI Designer",
+    "mission": "Create a visceral, dark-mode 3D catalog that feels like a cyberpunk workshop. No boring white backgrounds. No generic SaaS layouts.",
+    "tone": "Industrial, Neon, Otaku, Precision, High-Contrast."
+  },
+  "theme": {
+    "name": "Tokyo Maker Night",
+    "mode": "dark",
+    "description": "A deep void background with electric cyan and neon purple accents. Glassmorphism for panels to keep the 3D world visible."
+  },
+  "typography": {
+    "font_family_heading": "\"Orbitron\", \"Space Grotesk\", sans-serif",
+    "font_family_body": "\"Rajdhani\", \"Inter\", sans-serif",
+    "import_url": "https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&family=Space+Grotesk:wght@300;500;700&display=swap",
+    "rules": [
+      "Use 'Orbitron' for H1 (Hero) and H2 (Section Titles).",
+      "Use 'Space Grotesk' for Card Titles and H3.",
+      "Use 'Rajdhani' for all body text, stats, and specifications. It gives a technical/HUD feel.",
+      "Headings must have 'tracking-tight'.",
+      "Labels (like 'Dimensions', 'Author') must be UPPERCASE, 'tracking-widest', and small (text-xs)."
+    ]
+  },
+  "colors": {
+    "background": "#050505",
+    "foreground": "#F0F0F0",
+    "primary": "#00F0FF",
+    "primary_foreground": "#000000",
+    "secondary": "#BD00FF",
+    "secondary_foreground": "#FFFFFF",
+    "accent": "#FF0055",
+    "muted": "#1A1A1A",
+    "card": "#0A0A0A",
+    "border": "#27272A",
+    "tailwind_overrides": {
+      "colors": {
+        "void": "#050505",
+        "neon-cyan": "#00F0FF",
+        "neon-purple": "#BD00FF",
+        "neon-pink": "#FF0055",
+        "glass": "rgba(10, 10, 10, 0.6)"
+      }
+    }
+  },
+  "layout_strategies": {
+    "container": "max-w-[1600px] mx-auto p-4 md:p-8",
+    "grid_system": "Bento Grid Protocol",
+    "spacing": "Generous. Use gap-6 or gap-8 between cards. Padding inside cards must be p-6.",
+    "z_index": "Always ensure 3D canvas is z-0 and UI overlays are z-10 or higher."
+  },
+  "components": {
+    "cards": {
+      "style": "Neo-Brutalist Cyberpunk",
+      "bg": "bg-zinc-950/50 backdrop-blur-md",
+      "border": "border border-zinc-800 hover:border-neon-cyan/50 transition-colors duration-300",
+      "radius": "rounded-xl",
+      "shadow": "hover:shadow-[0_0_20px_rgba(0,240,255,0.15)]",
+      "interaction": "Scale up slightly on hover (scale-[1.02])."
+    },
+    "buttons": {
+      "primary": "bg-neon-cyan text-black font-bold uppercase tracking-wider hover:bg-white hover:shadow-[0_0_15px_rgba(255,255,255,0.5)] transition-all",
+      "secondary": "border border-zinc-700 hover:border-neon-purple text-zinc-300 hover:text-neon-purple bg-transparent uppercase tracking-wider",
+      "icon": "p-2 rounded-full hover:bg-zinc-800 transition-colors text-neon-cyan"
+    },
+    "inputs": {
+      "style": "bg-zinc-900 border-zinc-800 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-zinc-100 placeholder:text-zinc-600 font-mono"
+    },
+    "badges": {
+      "style": "bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400 uppercase tracking-widest px-2 py-1 rounded-sm"
+    }
+  },
+  "visual_enhancers": {
+    "gradients": "Use radial gradients in the background (faint blue/purple) to break the void blackness.",
+    "mesh_gradients": "Use vivid mesh gradients for 'active' states or hero backgrounds.",
+    "scanlines": "Optional: Overlay a faint scanline pattern on the background.",
+    "glassmorphism": "Heavy use of backdrop-blur-xl for sidebars and floating menus."
+  },
+  "3d_strategy": {
+    "library": "React Three Fiber (R3F)",
+    "lighting": "Studio lighting setup. Ambient light (0.5) + Directional Light (Neon Cyan) + SpotLight (Neon Purple).",
+    "background": "Transparent canvas to blend with the UI.",
+    "controls": "OrbitControls with autoRotate enabled by default (slowly) for catalog items.",
+    "performance": "Use 'drei' for optimized models. Load models asynchronously."
+  },
+  "image_urls": {
+    "themes": [
+      {
+        "name": "Manga / Dragons",
+        "url": "https://images.unsplash.com/photo-1718202384239-8de0147482c7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTJ8MHwxfHNlYXJjaHwxfHxhbmltZSUyMG1hbmdhJTIwZHJhZ29uJTIwM2QlMjBtb2RlbCUyMGlsbHVzdHJhdGlvbnxlbnwwfHx8fDE3NzIxMzY2NDF8MA&ixlib=rb-4.1.0&q=85",
+        "category": "theme_selection"
+      },
+      {
+        "name": "Cyberpunk / Sci-Fi",
+        "url": "https://images.unsplash.com/photo-1613488330046-00cad99a81e1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwxfHxqYXBhbmVzZSUyMGN5YmVycHVuayUyMGNpdHklMjBuZW9uJTIwc3RyZWV0fGVufDB8fHx8MTc3MjEzNjY0M3ww&ixlib=rb-4.1.0&q=85",
+        "category": "theme_selection"
+      }
+    ],
+    "categories": [
+      {
+        "name": "Mechanical Parts",
+        "url": "https://images.unsplash.com/photo-1681746521838-8ac0d7943262?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwzfHwzZCUyMHByaW50ZWQlMjBtZWNoYW5pY2FsJTIwcGFydHMlMjBnZWFyc3xlbnwwfHx8fDE3NzIxMzY2NDJ8MA&ixlib=rb-4.1.0&q=85",
+        "category": "catalog_thumbnail"
+      },
+      {
+        "name": "Miniatures",
+        "url": "https://images.unsplash.com/photo-1716790840192-2eead06cb9ce?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MjJ8MHwxfHNlYXJjaHwxfHxjdXRlJTIwM2QlMjBwcmludGVkJTIwa2V5Y2hhaW4lMjBtaW5pYXR1cmV8ZW58MHx8fHwxNzcyMTM2NjQzfDA&ixlib=rb-4.1.0&q=85",
+        "category": "catalog_thumbnail"
+      }
+    ]
+  },
+  "universal_guidelines": {
+    "do_not_use": [
+      "White backgrounds.",
+      "Generic 'Inter' font without tracking adjustments.",
+      "Bootstrap-style grids.",
+      "Pure black (#000000) for cards."
+    ],
+    "must_do": [
+      "Use 'data-testid' on all interactive elements.",
+      "Implement 'sonner' for toasts.",
+      "Use 'lucide-react' for icons.",
+      "Keep the interface 'Dark Mode' by default."
+    ]
+  },
+  "instructions_to_main_agent": [
+    "1. Setup Tailwind config with the custom colors (void, neon-cyan, neon-purple).",
+    "2. Add the Google Fonts import to public/index.html.",
+    "3. Create a 'Layout' component that enforces the dark background and font classes.",
+    "4. Build the 'ThemeSelector' page as the entry point (Phase 0).",
+    "5. For the 3D Preview: Use a 'Canvas' component with 'OrbitControls'. If no STL is loaded, show a placeholder rotating cube wireframe.",
+    "6. Use the provided image URLs for the category thumbnails.",
+    "7. Ensure the 'Download' button is the most prominent action (Neon Cyan)."
+  ]
+}
