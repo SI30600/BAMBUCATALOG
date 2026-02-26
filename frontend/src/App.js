@@ -487,12 +487,18 @@ const CatalogPage = () => {
                   onClick={() => setSelectedModel(model)}
                 >
                   {/* Thumbnail */}
-                  <div className="relative h-48 overflow-hidden">
-                    <img
-                      src={model.thumbnail_url}
-                      alt={model.name}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
+                  <div className="relative h-48 overflow-hidden bg-zinc-900">
+                    {model.thumbnail_url ? (
+                      <img
+                        src={model.thumbnail_url}
+                        alt={model.name}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <BoxIcon className="w-16 h-16 text-zinc-700" />
+                      </div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                     
                     {/* Badge */}
