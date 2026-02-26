@@ -26,19 +26,22 @@ const CATEGORY_ICONS = {
 // 3D Preview Component
 const Model3DPreview = ({ isRotating = true }) => {
   return (
-    <Canvas>
-      <PerspectiveCamera makeDefault position={[3, 3, 3]} />
+    <Canvas
+      camera={{ position: [3, 3, 3], fov: 50 }}
+      style={{ background: 'transparent' }}
+    >
       <ambientLight intensity={0.4} />
       <directionalLight position={[5, 5, 5]} intensity={0.8} color="#00F0FF" />
       <spotLight position={[-5, 5, 0]} intensity={0.5} color="#BD00FF" />
-      <Box args={[1.5, 1.5, 1.5]}>
+      <mesh>
+        <boxGeometry args={[1.5, 1.5, 1.5]} />
         <meshStandardMaterial
           color="#1a1a1a"
           wireframe={true}
           emissive="#00F0FF"
           emissiveIntensity={0.3}
         />
-      </Box>
+      </mesh>
       <OrbitControls autoRotate={isRotating} autoRotateSpeed={2} enableZoom={true} />
       <gridHelper args={[10, 10, "#27272A", "#27272A"]} />
     </Canvas>
