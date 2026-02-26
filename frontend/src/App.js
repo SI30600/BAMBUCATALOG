@@ -21,28 +21,135 @@ const CATEGORY_ICONS = {
   qrcode: QrCode,
 };
 
-// 3D Preview Component
+// 3D Preview Component - Pure CSS/Canvas based
 const Model3DPreview = ({ isRotating = true }) => {
+  const canvasRef = useRef(null);
+  const animationRef = useRef(null);
+  const rotationRef = useRef(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const size = Math.min(width, height) * 0.25;
+    
+    const drawCube = (rotation) => {
+      ctx.clearRect(0, 0, width, height);
+      
+      // Background gradient
+      const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, width/2);
+      gradient.addColorStop(0, 'rgba(0, 240, 255, 0.05)');
+      gradient.addColorStop(1, 'transparent');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+      
+      // Grid
+      ctx.strokeStyle = '#27272A';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 10; i++) {
+        const x = (width / 10) * i;
+        const y = (height / 10) * i;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+      
+      // 3D Cube wireframe
+      const cos = Math.cos(rotation);
+      const sin = Math.sin(rotation);
+      const cosY = Math.cos(rotation * 0.5);
+      const sinY = Math.sin(rotation * 0.5);
+      
+      // Cube vertices
+      const vertices = [
+        [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+        [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
+      ];
+      
+      // Project vertices to 2D
+      const projected = vertices.map(([x, y, z]) => {
+        // Rotate around Y axis
+        const x1 = x * cos - z * sin;
+        const z1 = x * sin + z * cos;
+        // Rotate around X axis
+        const y1 = y * cosY - z1 * sinY;
+        const z2 = y * sinY + z1 * cosY;
+        // Perspective projection
+        const scale = 2 / (3 + z2);
+        return [centerX + x1 * size * scale, centerY + y1 * size * scale];
+      });
+      
+      // Draw edges
+      const edges = [
+        [0, 1], [1, 2], [2, 3], [3, 0],
+        [4, 5], [5, 6], [6, 7], [7, 4],
+        [0, 4], [1, 5], [2, 6], [3, 7]
+      ];
+      
+      ctx.strokeStyle = '#00F0FF';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = '#00F0FF';
+      ctx.shadowBlur = 10;
+      
+      edges.forEach(([i, j]) => {
+        ctx.beginPath();
+        ctx.moveTo(projected[i][0], projected[i][1]);
+        ctx.lineTo(projected[j][0], projected[j][1]);
+        ctx.stroke();
+      });
+      
+      // Draw vertices
+      ctx.fillStyle = '#BD00FF';
+      ctx.shadowColor = '#BD00FF';
+      projected.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      
+      ctx.shadowBlur = 0;
+    };
+    
+    const animate = () => {
+      if (isRotating) {
+        rotationRef.current += 0.02;
+      }
+      drawCube(rotationRef.current);
+      animationRef.current = requestAnimationFrame(animate);
+    };
+    
+    animate();
+    
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, [isRotating]);
+
   return (
-    <Canvas
-      camera={{ position: [3, 3, 3], fov: 50 }}
-      style={{ background: 'transparent' }}
-    >
-      <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 5, 5]} intensity={0.8} color="#00F0FF" />
-      <spotLight position={[-5, 5, 0]} intensity={0.5} color="#BD00FF" />
-      <mesh>
-        <boxGeometry args={[1.5, 1.5, 1.5]} />
-        <meshStandardMaterial
-          color="#1a1a1a"
-          wireframe={true}
-          emissive="#00F0FF"
-          emissiveIntensity={0.3}
-        />
-      </mesh>
-      <OrbitControls autoRotate={isRotating} autoRotateSpeed={2} enableZoom={true} />
-      <gridHelper args={[10, 10, "#27272A", "#27272A"]} />
-    </Canvas>
+    <div className="w-full h-full flex items-center justify-center relative">
+      <canvas
+        ref={canvasRef}
+        width={400}
+        height={400}
+        className="max-w-full max-h-full"
+      />
+      <div className="absolute bottom-4 right-4 flex items-center gap-2 text-zinc-500 text-xs">
+        <RotateCcw className="w-4 h-4" />
+        <span>Rotation auto</span>
+      </div>
+    </div>
   );
 };
 
