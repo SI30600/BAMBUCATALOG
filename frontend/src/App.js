@@ -1,11 +1,9 @@
-import React, { useState, useEffect, Suspense, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useSearchParams } from "react-router-dom";
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
 import { 
   Key, Gamepad2, Cog, Sparkles, Wrench, QrCode, 
   Download, Heart, Search, ArrowLeft, ChevronRight,
-  Loader2, RefreshCw, Scale3D, Layers, Box as BoxIcon
+  Loader2, RefreshCw, Scale3D, Layers, Box as BoxIcon, RotateCcw
 } from "lucide-react";
 import axios from "axios";
 import "@/App.css";
