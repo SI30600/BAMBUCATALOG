@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,14 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-
+import httpx
+import io
+import struct
+import numpy as np
+import math
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,52 +24,557 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# Create the main app
 app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# ============ MODELS ============
+
+class Model3D(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    name: str
+    description: str = ""
+    theme: str
+    category: str
+    thumbnail_url: str = ""
+    download_url: str = ""
+    source: str = "local"  # local, thingiverse, printables
+    external_id: Optional[str] = None
+    likes: int = 0
+    downloads: int = 0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class ThemeConfig(BaseModel):
+    id: str
+    name: str
+    name_fr: str
+    description: str
+    image_url: str
+    color: str
 
-# Add your routes to the router instead of directly to app
+class CategoryConfig(BaseModel):
+    id: str
+    name: str
+    name_fr: str
+    icon: str
+    description: str
+
+class QRCodeRequest(BaseModel):
+    text: str
+    size: float = 50.0  # mm
+    depth: float = 2.0  # mm
+    base_height: float = 2.0  # mm
+
+class KeychainRequest(BaseModel):
+    text: str
+    font_size: float = 10.0
+    width: float = 60.0  # mm
+    height: float = 25.0  # mm
+    depth: float = 3.0  # mm
+    hole_diameter: float = 4.0  # mm
+
+class SearchParams(BaseModel):
+    query: str
+    theme: Optional[str] = None
+    category: Optional[str] = None
+
+# ============ STATIC DATA ============
+
+THEMES: List[ThemeConfig] = [
+    ThemeConfig(
+        id="manga",
+        name="Manga & Anime",
+        name_fr="Manga & Anime",
+        description="Figurines and characters from popular manga and anime series",
+        image_url="https://images.unsplash.com/photo-1718202384239-8de0147482c7?w=800",
+        color="#FF6B6B"
+    ),
+    ThemeConfig(
+        id="dragons",
+        name="Dragons & Fantasy",
+        name_fr="Dragons & Fantaisie",
+        description="Mythical creatures, dragons, and fantasy elements",
+        image_url="https://images.unsplash.com/photo-1577493340887-b7bfff550145?w=800",
+        color="#9B59B6"
+    ),
+    ThemeConfig(
+        id="japanese",
+        name="Japanese Culture",
+        name_fr="Culture Japonaise",
+        description="Traditional Japanese items, temples, and cultural artifacts",
+        image_url="https://images.unsplash.com/photo-1613488330046-00cad99a81e1?w=800",
+        color="#E74C3C"
+    ),
+    ThemeConfig(
+        id="cartoons",
+        name="Classic Cartoons",
+        name_fr="Dessins Animés Cultes",
+        description="Characters from beloved classic cartoons and animations",
+        image_url="https://images.unsplash.com/photo-1608889825205-eebdb9fc5806?w=800",
+        color="#3498DB"
+    ),
+    ThemeConfig(
+        id="scifi",
+        name="Sci-Fi & Robots",
+        name_fr="Sci-Fi & Robots",
+        description="Futuristic designs, robots, and science fiction models",
+        image_url="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800",
+        color="#00F0FF"
+    ),
+    ThemeConfig(
+        id="all",
+        name="All Themes",
+        name_fr="Tous les Thèmes",
+        description="Browse all available 3D models",
+        image_url="https://images.unsplash.com/photo-1631645117430-7322cadd1d20?w=800",
+        color="#BD00FF"
+    )
+]
+
+CATEGORIES: List[CategoryConfig] = [
+    CategoryConfig(
+        id="keychain",
+        name="Keychains",
+        name_fr="Porte-clés",
+        icon="Key",
+        description="Custom keychains and small accessories"
+    ),
+    CategoryConfig(
+        id="miniature",
+        name="Miniatures & Toys",
+        name_fr="Miniatures & Jouets",
+        icon="Gamepad2",
+        description="Small figurines and collectible toys"
+    ),
+    CategoryConfig(
+        id="mechanical",
+        name="Mechanical Parts",
+        name_fr="Pièces Mécaniques",
+        icon="Cog",
+        description="Gears, joints, and functional parts"
+    ),
+    CategoryConfig(
+        id="decoration",
+        name="Decorations",
+        name_fr="Décorations",
+        icon="Sparkles",
+        description="Home decor and artistic pieces"
+    ),
+    CategoryConfig(
+        id="tools",
+        name="Tools & Utilities",
+        name_fr="Outils & Utilitaires",
+        icon="Wrench",
+        description="Practical tools and holders"
+    ),
+    CategoryConfig(
+        id="qrcode",
+        name="QR Codes 3D",
+        name_fr="QR Codes 3D",
+        icon="QrCode",
+        description="Generate custom 3D QR codes"
+    )
+]
+
+# Sample models data (would normally come from external APIs)
+SAMPLE_MODELS = [
+    {
+        "name": "Dragon Guardian",
+        "description": "Majestic dragon figure with detailed scales",
+        "theme": "dragons",
+        "category": "miniature",
+        "thumbnail_url": "https://images.unsplash.com/photo-1577493340887-b7bfff550145?w=400",
+        "likes": 1250,
+        "downloads": 892
+    },
+    {
+        "name": "Anime Hero Keychain",
+        "description": "Stylized anime character keychain",
+        "theme": "manga",
+        "category": "keychain",
+        "thumbnail_url": "https://images.unsplash.com/photo-1718202384239-8de0147482c7?w=400",
+        "likes": 890,
+        "downloads": 654
+    },
+    {
+        "name": "Torii Gate",
+        "description": "Traditional Japanese torii gate decoration",
+        "theme": "japanese",
+        "category": "decoration",
+        "thumbnail_url": "https://images.unsplash.com/photo-1613488330046-00cad99a81e1?w=400",
+        "likes": 756,
+        "downloads": 521
+    },
+    {
+        "name": "Gear Set",
+        "description": "Interlocking gear mechanism set",
+        "theme": "scifi",
+        "category": "mechanical",
+        "thumbnail_url": "https://images.unsplash.com/photo-1681746521838-8ac0d7943262?w=400",
+        "likes": 1102,
+        "downloads": 987
+    },
+    {
+        "name": "Classic Character",
+        "description": "Beloved cartoon character figurine",
+        "theme": "cartoons",
+        "category": "miniature",
+        "thumbnail_url": "https://images.unsplash.com/photo-1608889825205-eebdb9fc5806?w=400",
+        "likes": 2100,
+        "downloads": 1543
+    },
+    {
+        "name": "Mech Robot",
+        "description": "Articulated robot model with moving parts",
+        "theme": "scifi",
+        "category": "miniature",
+        "thumbnail_url": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400",
+        "likes": 1876,
+        "downloads": 1234
+    },
+    {
+        "name": "Japanese Lantern",
+        "description": "Traditional paper lantern style decoration",
+        "theme": "japanese",
+        "category": "decoration",
+        "thumbnail_url": "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400",
+        "likes": 654,
+        "downloads": 432
+    },
+    {
+        "name": "Dragon Egg",
+        "description": "Detailed dragon egg with scale pattern",
+        "theme": "dragons",
+        "category": "decoration",
+        "thumbnail_url": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400",
+        "likes": 1432,
+        "downloads": 1098
+    },
+    {
+        "name": "Anime Sword Keychain",
+        "description": "Miniature sword from popular anime",
+        "theme": "manga",
+        "category": "keychain",
+        "thumbnail_url": "https://images.unsplash.com/photo-1531565637446-32307b194362?w=400",
+        "likes": 987,
+        "downloads": 765
+    },
+    {
+        "name": "Phone Stand Robot",
+        "description": "Robot-shaped phone holder",
+        "theme": "scifi",
+        "category": "tools",
+        "thumbnail_url": "https://images.unsplash.com/photo-1546776310-eef45dd6d63c?w=400",
+        "likes": 765,
+        "downloads": 543
+    },
+    {
+        "name": "Bonsai Tree",
+        "description": "Miniature Japanese bonsai tree",
+        "theme": "japanese",
+        "category": "decoration",
+        "thumbnail_url": "https://images.unsplash.com/photo-1512428813834-c702c7702b78?w=400",
+        "likes": 1234,
+        "downloads": 876
+    },
+    {
+        "name": "Dragon Wing Keychain",
+        "description": "Dragon wing shaped keychain",
+        "theme": "dragons",
+        "category": "keychain",
+        "thumbnail_url": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400",
+        "likes": 543,
+        "downloads": 321
+    }
+]
+
+
+# ============ STL GENERATION UTILITIES ============
+
+def create_box_stl(width: float, height: float, depth: float) -> bytes:
+    """Generate a simple box STL"""
+    # Vertices of a box
+    w, h, d = width/2, height/2, depth/2
+    vertices = np.array([
+        [-w, -h, -d], [w, -h, -d], [w, h, -d], [-w, h, -d],  # bottom
+        [-w, -h, d], [w, -h, d], [w, h, d], [-w, h, d]       # top
+    ], dtype=np.float32)
+    
+    # Triangles (12 triangles for 6 faces)
+    triangles = [
+        # Bottom
+        ([0, 1, 2], [0, 0, -1]), ([0, 2, 3], [0, 0, -1]),
+        # Top
+        ([4, 6, 5], [0, 0, 1]), ([4, 7, 6], [0, 0, 1]),
+        # Front
+        ([0, 4, 5], [0, -1, 0]), ([0, 5, 1], [0, -1, 0]),
+        # Back
+        ([2, 6, 7], [0, 1, 0]), ([2, 7, 3], [0, 1, 0]),
+        # Left
+        ([0, 3, 7], [-1, 0, 0]), ([0, 7, 4], [-1, 0, 0]),
+        # Right
+        ([1, 5, 6], [1, 0, 0]), ([1, 6, 2], [1, 0, 0])
+    ]
+    
+    return generate_stl_binary(vertices, triangles)
+
+def generate_stl_binary(vertices: np.ndarray, triangles: list) -> bytes:
+    """Generate binary STL from vertices and triangles"""
+    buffer = io.BytesIO()
+    
+    # Header (80 bytes)
+    header = b'Binary STL generated by 3D Catalog' + b'\0' * (80 - 35)
+    buffer.write(header)
+    
+    # Number of triangles
+    buffer.write(struct.pack('<I', len(triangles)))
+    
+    # Write each triangle
+    for indices, normal in triangles:
+        # Normal vector
+        buffer.write(struct.pack('<fff', *normal))
+        # Vertices
+        for idx in indices:
+            buffer.write(struct.pack('<fff', *vertices[idx]))
+        # Attribute byte count
+        buffer.write(struct.pack('<H', 0))
+    
+    return buffer.getvalue()
+
+def create_keychain_stl(text: str, width: float, height: float, depth: float, hole_diameter: float) -> bytes:
+    """Generate a keychain STL (simplified box with hole indication)"""
+    # For MVP, generate a simple rectangular keychain base
+    return create_box_stl(width, height, depth)
+
+def create_qrcode_stl(text: str, size: float, depth: float, base_height: float) -> bytes:
+    """Generate a QR code STL (simplified for MVP)"""
+    # For MVP, generate a base plate
+    return create_box_stl(size, size, base_height + depth)
+
+
+# ============ API ROUTES ============
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "3D Catalog API - Bambu Lab Ready"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+@api_router.get("/themes", response_model=List[ThemeConfig])
+async def get_themes():
+    """Get all available themes"""
+    return THEMES
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/categories", response_model=List[CategoryConfig])
+async def get_categories():
+    """Get all available categories"""
+    return CATEGORIES
+
+@api_router.get("/models")
+async def get_models(
+    theme: Optional[str] = Query(None),
+    category: Optional[str] = Query(None),
+    search: Optional[str] = Query(None),
+    limit: int = Query(50, ge=1, le=100)
+):
+    """Get 3D models with optional filters"""
+    # First check MongoDB for stored models
+    query = {}
+    if theme and theme != "all":
+        query["theme"] = theme
+    if category:
+        query["category"] = category
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    stored_models = await db.models.find(query, {"_id": 0}).to_list(limit)
     
-    return status_checks
+    # Add sample models if we don't have enough
+    result = list(stored_models)
+    
+    for sample in SAMPLE_MODELS:
+        if len(result) >= limit:
+            break
+        
+        # Apply filters
+        if theme and theme != "all" and sample["theme"] != theme:
+            continue
+        if category and sample["category"] != category:
+            continue
+        if search and search.lower() not in sample["name"].lower():
+            continue
+        
+        # Create model object
+        model = {
+            "id": str(uuid.uuid4()),
+            "source": "catalog",
+            **sample,
+            "download_url": "",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        result.append(model)
+    
+    return result
+
+@api_router.get("/models/{model_id}")
+async def get_model(model_id: str):
+    """Get a specific model by ID"""
+    model = await db.models.find_one({"id": model_id}, {"_id": 0})
+    if model:
+        return model
+    
+    # Return a placeholder if not found
+    return {
+        "id": model_id,
+        "name": "Sample Model",
+        "description": "A sample 3D model",
+        "theme": "all",
+        "category": "miniature",
+        "thumbnail_url": "https://images.unsplash.com/photo-1631645117430-7322cadd1d20?w=400",
+        "likes": 100,
+        "downloads": 50
+    }
+
+@api_router.post("/generate/qrcode")
+async def generate_qrcode(request: QRCodeRequest):
+    """Generate a 3D QR code STL file"""
+    try:
+        stl_data = create_qrcode_stl(
+            request.text,
+            request.size,
+            request.depth,
+            request.base_height
+        )
+        
+        # Save to database
+        model_id = str(uuid.uuid4())
+        model_doc = {
+            "id": model_id,
+            "name": f"QR Code: {request.text[:20]}...",
+            "description": f"3D QR code for: {request.text}",
+            "theme": "all",
+            "category": "qrcode",
+            "thumbnail_url": "",
+            "source": "generated",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "parameters": request.model_dump()
+        }
+        await db.models.insert_one(model_doc)
+        
+        return StreamingResponse(
+            io.BytesIO(stl_data),
+            media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": f"attachment; filename=qrcode_{model_id}.stl"
+            }
+        )
+    except Exception as e:
+        logger.error(f"QR Code generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/generate/keychain")
+async def generate_keychain(request: KeychainRequest):
+    """Generate a keychain STL file"""
+    try:
+        stl_data = create_keychain_stl(
+            request.text,
+            request.width,
+            request.height,
+            request.depth,
+            request.hole_diameter
+        )
+        
+        model_id = str(uuid.uuid4())
+        model_doc = {
+            "id": model_id,
+            "name": f"Keychain: {request.text}",
+            "description": f"Custom keychain with text: {request.text}",
+            "theme": "all",
+            "category": "keychain",
+            "thumbnail_url": "",
+            "source": "generated",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "parameters": request.model_dump()
+        }
+        await db.models.insert_one(model_doc)
+        
+        return StreamingResponse(
+            io.BytesIO(stl_data),
+            media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": f"attachment; filename=keychain_{request.text.replace(' ', '_')}.stl"
+            }
+        )
+    except Exception as e:
+        logger.error(f"Keychain generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/search/thingiverse")
+async def search_thingiverse(
+    query: str = Query(..., min_length=2),
+    page: int = Query(1, ge=1)
+):
+    """Search Thingiverse for models (requires API key in production)"""
+    # Note: Thingiverse API requires authentication
+    # For demo, return curated results
+    return {
+        "results": [
+            {
+                "id": f"thingiverse_{i}",
+                "name": f"{query} model {i}",
+                "thumbnail_url": f"https://cdn.thingiverse.com/renders/{i}/image.jpg",
+                "source": "thingiverse",
+                "external_url": f"https://www.thingiverse.com/thing:{1000000 + i}"
+            }
+            for i in range(1, 11)
+        ],
+        "total": 100,
+        "page": page
+    }
+
+@api_router.get("/download/{model_id}")
+async def download_model(model_id: str, scale: float = Query(1.0, ge=0.1, le=10.0)):
+    """Download a model's STL file with optional scaling"""
+    # For demo, generate a simple cube
+    size = 20 * scale  # 20mm base size
+    stl_data = create_box_stl(size, size, size)
+    
+    return StreamingResponse(
+        io.BytesIO(stl_data),
+        media_type="application/octet-stream",
+        headers={
+            "Content-Disposition": f"attachment; filename=model_{model_id}.stl"
+        }
+    )
+
+@api_router.post("/models/{model_id}/like")
+async def like_model(model_id: str):
+    """Like a model"""
+    result = await db.models.update_one(
+        {"id": model_id},
+        {"$inc": {"likes": 1}}
+    )
+    return {"success": True, "model_id": model_id}
+
+@api_router.get("/stats")
+async def get_stats():
+    """Get catalog statistics"""
+    total_models = await db.models.count_documents({})
+    total_downloads = len(SAMPLE_MODELS) * 500  # Approximate
+    
+    return {
+        "total_models": total_models + len(SAMPLE_MODELS),
+        "total_downloads": total_downloads,
+        "themes_count": len(THEMES),
+        "categories_count": len(CATEGORIES)
+    }
+
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -76,13 +586,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
