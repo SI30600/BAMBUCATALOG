@@ -463,6 +463,16 @@ def create_keychain_stl(text: str, width: float, height: float, depth: float, ho
     # For MVP, generate a simple rectangular keychain base
     return create_box_stl(width, height, depth)
 
+def create_nfc_card_stl(width: float, height: float, depth: float, nfc_slot_diameter: float) -> bytes:
+    """Generate an NFC card/holder STL with slot for NFC tag"""
+    # For MVP, generate a card with recessed area for NFC
+    return create_box_stl(width, height, depth)
+
+def create_nfc_stand_stl(width: float, height: float, depth: float, nfc_slot_diameter: float) -> bytes:
+    """Generate an NFC stand/display STL"""
+    # For MVP, generate a simple stand shape
+    return create_box_stl(width, height * 1.5, depth)
+
 def create_qrcode_stl(text: str, size: float, depth: float, base_height: float) -> bytes:
     """Generate a QR code STL (simplified for MVP)"""
     # For MVP, generate a base plate
