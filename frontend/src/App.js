@@ -512,6 +512,21 @@ const CatalogPage = () => {
                 </button>
               </div>
             </div>
+
+            {/* Dev Tools Section */}
+            <div className="mt-8">
+              <h3 className="text-xs uppercase tracking-widest text-zinc-500 mb-4">Outils Dev</h3>
+              <div className="space-y-2">
+                <button
+                  data-testid="dev-tools-link"
+                  onClick={() => navigate("/tools/dev")}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg glass border border-zinc-800 text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition-all"
+                >
+                  <Terminal className="w-5 h-5" />
+                  <span className="text-sm">Outils & Liens</span>
+                </button>
+              </div>
+            </div>
           </aside>
 
           {/* Main Content - Models Grid */}
