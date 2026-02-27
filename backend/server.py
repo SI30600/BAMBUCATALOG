@@ -211,6 +211,20 @@ CATEGORIES: List[CategoryConfig] = [
         description="NFC tags for instant WiFi connection"
     ),
     CategoryConfig(
+        id="auto_alpine",
+        name="Alpine Parts",
+        name_fr="Pièces Alpine",
+        icon="Car",
+        description="Pièces détachées pour Renault Alpine A310, GTA, A610"
+    ),
+    CategoryConfig(
+        id="auto_parts",
+        name="Auto Parts",
+        name_fr="Pièces Auto",
+        icon="Car",
+        description="Pièces automobiles diverses"
+    ),
+    CategoryConfig(
         id="qrcode",
         name="QR Codes 3D",
         name_fr="QR Codes 3D",
