@@ -827,6 +827,43 @@ async def generate_nfc_wifi(request: NFCWifiRequest):
         logger.error(f"NFC WiFi generation error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@api_router.post("/generate/alpine-grille")
+async def generate_alpine_grille(request: AlpineGrilleRequest):
+    """Generate an Alpine grille STL file"""
+    try:
+        stl_data = create_alpine_grille_stl(
+            request.width,
+            request.height,
+            request.depth,
+            request.mesh_size,
+            request.border_thickness
+        )
+        
+        model_id = str(uuid.uuid4())
+        model_doc = {
+            "id": model_id,
+            "name": f"Grille Alpine {request.model} - {request.part_type}",
+            "description": f"Grille personnalisée pour Alpine {request.model}",
+            "theme": "all",
+            "category": "auto_alpine",
+            "thumbnail_url": "",
+            "source": "generated",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "parameters": request.model_dump()
+        }
+        await db.models.insert_one(model_doc)
+        
+        return StreamingResponse(
+            io.BytesIO(stl_data),
+            media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": f"attachment; filename=alpine_{request.model}_{request.part_type}.stl"
+            }
+        )
+    except Exception as e:
+        logger.error(f"Alpine grille generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @api_router.get("/search/thingiverse")
 async def search_thingiverse(
     query: str = Query(..., min_length=2),
