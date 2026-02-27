@@ -328,6 +328,80 @@ SAMPLE_MODELS = [
         "thumbnail_url": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400",
         "likes": 543,
         "downloads": 321
+    },
+    # NFC Google Reviews Products
+    {
+        "name": "Carte NFC Avis Google",
+        "description": "Carte de visite NFC pour collecter des avis Google - emplacement tag 25mm",
+        "theme": "all",
+        "category": "nfc_google",
+        "thumbnail_url": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400",
+        "likes": 2340,
+        "downloads": 1876
+    },
+    {
+        "name": "Support Comptoir NFC Google",
+        "description": "Support de comptoir avec tag NFC pour avis Google instantanés",
+        "theme": "all",
+        "category": "nfc_google",
+        "thumbnail_url": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400",
+        "likes": 1890,
+        "downloads": 1432
+    },
+    {
+        "name": "Plaque Murale Avis Google",
+        "description": "Plaque murale élégante avec QR code et tag NFC pour avis",
+        "theme": "all",
+        "category": "nfc_google",
+        "thumbnail_url": "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=400",
+        "likes": 1567,
+        "downloads": 1098
+    },
+    {
+        "name": "Porte-clés NFC Business",
+        "description": "Porte-clés avec NFC redirigeant vers la fiche Google Business",
+        "theme": "all",
+        "category": "nfc_google",
+        "thumbnail_url": "https://images.unsplash.com/photo-1586953208270-767889fa9b8b?w=400",
+        "likes": 987,
+        "downloads": 654
+    },
+    # NFC WiFi Connect Products
+    {
+        "name": "Carte WiFi Guest NFC",
+        "description": "Carte pour connexion WiFi invité instantanée - tap & connect",
+        "theme": "all",
+        "category": "nfc_wifi",
+        "thumbnail_url": "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=400",
+        "likes": 3210,
+        "downloads": 2543
+    },
+    {
+        "name": "Support WiFi Restaurant",
+        "description": "Support de table avec NFC pour connexion WiFi client",
+        "theme": "all",
+        "category": "nfc_wifi",
+        "thumbnail_url": "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=400",
+        "likes": 2876,
+        "downloads": 2134
+    },
+    {
+        "name": "Plaque Murale WiFi",
+        "description": "Plaque murale design avec tag NFC WiFi intégré",
+        "theme": "all",
+        "category": "nfc_wifi",
+        "thumbnail_url": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400",
+        "likes": 1654,
+        "downloads": 1234
+    },
+    {
+        "name": "Cube WiFi Airbnb",
+        "description": "Cube décoratif avec NFC pour connexion WiFi location saisonnière",
+        "theme": "all",
+        "category": "nfc_wifi",
+        "thumbnail_url": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400",
+        "likes": 2100,
+        "downloads": 1765
     }
 ]
 
