@@ -102,6 +102,15 @@ class NFCWifiRequest(BaseModel):
     depth: float = 3.0  # mm
     nfc_slot_diameter: float = 25.0  # mm
 
+class AlpineGrilleRequest(BaseModel):
+    model: str = "A610"  # A310, GTA, A610
+    part_type: str = "grille_arriere"  # grille_arriere, grille_ventilation, cache_feux
+    width: float = 200.0  # mm
+    height: float = 80.0  # mm
+    depth: float = 5.0  # mm
+    mesh_size: float = 8.0  # mm - taille des mailles
+    border_thickness: float = 3.0  # mm
+
 class SearchParams(BaseModel):
     query: str
     theme: Optional[str] = None
