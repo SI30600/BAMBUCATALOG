@@ -10,8 +10,10 @@ L'utilisateur possède une imprimante 3D Bambu Lab A1 combo et souhaite une appl
 - Générateur de QR codes 3D et porte-clés personnalisés
 - **Objets connectés NFC** pour avis Google et connexion WiFi (produits de revente)
 - **Pièces automobiles Alpine** (A310, GTA, A610) - grilles arrière entre feux, etc.
-- Pas de système de paiement ni de comptes utilisateurs
-- Interface en français
+- **Page Outils Dev** avec liens rapides et générateur de lien Avis Google
+- **Section Favoris** sur la page d'accueil
+- Interface 100% en français
+- Badge "Solution informatique" en bas à droite
 
 ## User Personas
 1. **Maker/Créateur 3D** - Propriétaire de Bambu Lab A1 combo cherchant des modèles à imprimer
@@ -30,15 +32,19 @@ L'utilisateur possède une imprimante 3D Bambu Lab A1 combo et souhaite une appl
 - ✅ Générateur NFC Avis Google
 - ✅ Générateur NFC Connexion WiFi
 - ✅ Générateur Pièces Alpine (grilles, caches, enjoliveurs)
+- ✅ Page Outils Dev avec liens rapides
+- ✅ Générateur de lien Avis Google avec Place ID
+- ✅ Section "Mes Favoris" sur la page d'accueil
+- ✅ Descriptions et titres en français
+- ✅ Badge "Solution informatique"
 - ✅ Design cyberpunk "Tokyo Maker Night"
-- ✅ Interface 100% en français
 
 ## What's Been Implemented
 ### Date: 26-27 Feb 2026
 
 **Backend (FastAPI)**
-- API `/api/themes` - 6 thèmes disponibles
-- API `/api/categories` - 10 catégories (dont NFC et Auto)
+- API `/api/themes` - 6 thèmes avec descriptions FR
+- API `/api/categories` - 11 catégories avec descriptions FR
 - API `/api/models` - Catalogue avec 28+ modèles
 - API `/api/download/{id}` - Téléchargement STL avec échelle
 - API `/api/generate/qrcode` - Génération QR code 3D
@@ -48,14 +54,19 @@ L'utilisateur possède une imprimante 3D Bambu Lab A1 combo et souhaite une appl
 - API `/api/generate/alpine-grille` - Génération pièces Alpine
 
 **Frontend (React)**
-- Page d'accueil avec sélection de thème
-- Page catalogue avec 10 catégories
-- Générateur QR Code 3D
-- Générateur Porte-clés
-- Générateur NFC Avis Google (avec astuce Place ID)
-- Générateur NFC WiFi (avec config string NFC)
-- Générateur Pièces Alpine (A310, GTA, A610)
+- Page d'accueil avec:
+  - Sélection de thème (6 cartes)
+  - Section "Mes Favoris" (NFC Google, NFC WiFi, Outils Dev, Alpine)
+  - Raccourcis rapides (QR Code, Porte-clés, Catalogue)
+- Page catalogue avec 11 catégories
+- Générateurs: QR Code, Porte-clés, NFC Google, NFC WiFi, Alpine
+- Page Outils Dev:
+  - Liens: Unit.link, GitHub, EnBizCard, Place ID Finder
+  - Générateur lien Avis Google (avec copie)
+  - Services email rapides (ProtonMail, Gmail, Tutanota, Yahoo, Zoho)
+  - Workflow recommandé
 - Design cyberpunk avec fonts Orbitron/Rajdhani
+- Badge "Solution informatique" en bas à droite
 
 **Catégories disponibles:**
 1. Porte-clés
@@ -67,7 +78,8 @@ L'utilisateur possède une imprimante 3D Bambu Lab A1 combo et souhaite une appl
 7. NFC Connexion WiFi
 8. Pièces Alpine
 9. Pièces Auto
-10. QR Codes 3D
+10. Outils Dev
+11. QR Codes 3D
 
 ## Architecture
 ```
@@ -75,13 +87,25 @@ L'utilisateur possède une imprimante 3D Bambu Lab A1 combo et souhaite une appl
 ├── backend/
 │   └── server.py (FastAPI - génération STL, APIs)
 ├── frontend/
+│   ├── public/
+│   │   └── index.html (titre + badge personnalisés)
 │   └── src/
-│       ├── App.js (React - toutes les pages et générateurs)
-│       ├── App.css (Styles spécifiques)
-│       └── index.css (Styles globaux cyberpunk)
+│       ├── App.js (React - toutes les pages)
+│       ├── App.css
+│       └── index.css
 └── memory/
     └── PRD.md
 ```
+
+## Pages disponibles
+- `/` - Accueil avec thèmes et favoris
+- `/catalog?theme=xxx` - Catalogue filtré
+- `/generator/qrcode` - Générateur QR Code
+- `/generator/keychain` - Générateur Porte-clés
+- `/generator/nfc-google` - Générateur NFC Avis Google
+- `/generator/nfc-wifi` - Générateur NFC WiFi
+- `/generator/alpine-grille` - Générateur Pièces Alpine
+- `/tools/dev` - Outils Dev et liens utiles
 
 ## Prioritized Backlog
 
@@ -90,28 +114,24 @@ L'utilisateur possède une imprimante 3D Bambu Lab A1 combo et souhaite une appl
 - ✅ Catalogue avec filtres
 - ✅ Téléchargement STL
 - ✅ Générateurs (QR code, porte-clés, NFC, Alpine)
+- ✅ Page Outils Dev
+- ✅ Section Favoris
+- ✅ Interface française
 
 ### P1 - High Priority (Next)
-- [ ] Génération de vraies grilles avec motif mesh (pas juste un cube)
+- [ ] Génération de vraies grilles avec motif mesh
 - [ ] Loader STL pour prévisualiser les vrais fichiers
 - [ ] Intégration API Thingiverse/Printables
-- [ ] Génération de vrais QR codes 3D
 
 ### P2 - Medium Priority
-- [ ] Dimensions exactes pour pièces Alpine (mesures réelles)
-- [ ] Système de favoris (localStorage)
-- [ ] Export vers Bambu Studio
-
-### P3 - Low Priority
-- [ ] Mode clair/sombre
-- [ ] Comptes utilisateurs
-- [ ] Plus de modèles Alpine (tableaux de bord, boutons, etc.)
+- [ ] Dimensions exactes pour pièces Alpine
+- [ ] Système de favoris persistant (localStorage)
 
 ## Notes Techniques
 - Les STL générés sont des formes basiques (MVP)
 - Les modèles du catalogue sont des données statiques
-- La prévisualisation 3D utilise un canvas 2D animé
 - Config NFC WiFi format: `WIFI:T:WPA2;S:SSID;P:PASSWORD;;`
+- Lien Avis Google: `https://search.google.com/local/writereview?placeid=XXXXX`
 
 ## Next Tasks
 1. Ajouter dimensions exactes des pièces Alpine A610
