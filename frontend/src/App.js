@@ -471,6 +471,29 @@ const CatalogPage = () => {
                 </button>
               </div>
             </div>
+
+            {/* NFC Generators Section */}
+            <div className="mt-8">
+              <h3 className="text-xs uppercase tracking-widest text-zinc-500 mb-4">Objets Connectés NFC</h3>
+              <div className="space-y-2">
+                <button
+                  data-testid="generator-nfc-google"
+                  onClick={() => navigate("/generator/nfc-google")}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg glass border border-zinc-800 text-zinc-400 hover:border-yellow-500 hover:text-yellow-400 transition-all"
+                >
+                  <Star className="w-5 h-5" />
+                  <span className="text-sm">NFC Avis Google</span>
+                </button>
+                <button
+                  data-testid="generator-nfc-wifi"
+                  onClick={() => navigate("/generator/nfc-wifi")}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg glass border border-zinc-800 text-zinc-400 hover:border-green-500 hover:text-green-400 transition-all"
+                >
+                  <Wifi className="w-5 h-5" />
+                  <span className="text-sm">NFC Connexion WiFi</span>
+                </button>
+              </div>
+            </div>
           </aside>
 
           {/* Main Content - Models Grid */}
