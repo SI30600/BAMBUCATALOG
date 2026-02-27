@@ -632,6 +632,99 @@ async def generate_keychain(request: KeychainRequest):
         logger.error(f"Keychain generation error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@api_router.post("/generate/nfc-google")
+async def generate_nfc_google(request: NFCGoogleRequest):
+    """Generate an NFC Google Reviews holder STL file"""
+    try:
+        if request.shape == "stand":
+            stl_data = create_nfc_stand_stl(
+                request.width,
+                request.height,
+                request.depth,
+                request.nfc_slot_diameter
+            )
+        else:
+            stl_data = create_nfc_card_stl(
+                request.width,
+                request.height,
+                request.depth,
+                request.nfc_slot_diameter
+            )
+        
+        model_id = str(uuid.uuid4())
+        model_doc = {
+            "id": model_id,
+            "name": f"NFC Google: {request.business_name}",
+            "description": f"NFC holder for Google reviews - {request.business_name}",
+            "theme": "all",
+            "category": "nfc_google",
+            "thumbnail_url": "",
+            "source": "generated",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "parameters": request.model_dump()
+        }
+        await db.models.insert_one(model_doc)
+        
+        return StreamingResponse(
+            io.BytesIO(stl_data),
+            media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": f"attachment; filename=nfc_google_{request.business_name.replace(' ', '_')}.stl"
+            }
+        )
+    except Exception as e:
+        logger.error(f"NFC Google generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/generate/nfc-wifi")
+async def generate_nfc_wifi(request: NFCWifiRequest):
+    """Generate an NFC WiFi connector holder STL file"""
+    try:
+        if request.shape == "stand":
+            stl_data = create_nfc_stand_stl(
+                request.width,
+                request.height,
+                request.depth,
+                request.nfc_slot_diameter
+            )
+        else:
+            stl_data = create_nfc_card_stl(
+                request.width,
+                request.height,
+                request.depth,
+                request.nfc_slot_diameter
+            )
+        
+        model_id = str(uuid.uuid4())
+        
+        # Generate WiFi config string for NFC programming reference
+        wifi_config = f"WIFI:T:{request.security_type};S:{request.ssid};P:{request.password};;"
+        
+        model_doc = {
+            "id": model_id,
+            "name": f"NFC WiFi: {request.ssid}",
+            "description": f"NFC WiFi connector for network: {request.ssid}",
+            "theme": "all",
+            "category": "nfc_wifi",
+            "thumbnail_url": "",
+            "source": "generated",
+            "wifi_config": wifi_config,  # Store for reference
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "parameters": request.model_dump()
+        }
+        await db.models.insert_one(model_doc)
+        
+        return StreamingResponse(
+            io.BytesIO(stl_data),
+            media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": f"attachment; filename=nfc_wifi_{request.ssid.replace(' ', '_')}.stl"
+            }
+        )
+    except Exception as e:
+        logger.error(f"NFC WiFi generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @api_router.get("/search/thingiverse")
 async def search_thingiverse(
     query: str = Query(..., min_length=2),
