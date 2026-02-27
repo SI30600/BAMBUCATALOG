@@ -175,49 +175,49 @@ CATEGORIES: List[CategoryConfig] = [
         name="Keychains",
         name_fr="Porte-clés",
         icon="Key",
-        description="Custom keychains and small accessories"
+        description="Porte-clés personnalisés et petits accessoires"
     ),
     CategoryConfig(
         id="miniature",
         name="Miniatures & Toys",
         name_fr="Miniatures & Jouets",
         icon="Gamepad2",
-        description="Small figurines and collectible toys"
+        description="Petites figurines et jouets de collection"
     ),
     CategoryConfig(
         id="mechanical",
         name="Mechanical Parts",
         name_fr="Pièces Mécaniques",
         icon="Cog",
-        description="Gears, joints, and functional parts"
+        description="Engrenages, articulations et pièces fonctionnelles"
     ),
     CategoryConfig(
         id="decoration",
         name="Decorations",
         name_fr="Décorations",
         icon="Sparkles",
-        description="Home decor and artistic pieces"
+        description="Objets décoratifs et pièces artistiques"
     ),
     CategoryConfig(
         id="tools",
         name="Tools & Utilities",
         name_fr="Outils & Utilitaires",
         icon="Wrench",
-        description="Practical tools and holders"
+        description="Outils pratiques et supports divers"
     ),
     CategoryConfig(
         id="nfc_google",
         name="NFC Google Reviews",
         name_fr="NFC Avis Google",
         icon="Star",
-        description="NFC tags for Google reviews and business info"
+        description="Tags NFC pour collecter des avis Google"
     ),
     CategoryConfig(
         id="nfc_wifi",
         name="NFC WiFi Connect",
         name_fr="NFC Connexion WiFi",
         icon="Wifi",
-        description="NFC tags for instant WiFi connection"
+        description="Tags NFC pour connexion WiFi instantanée"
     ),
     CategoryConfig(
         id="auto_alpine",
@@ -245,7 +245,7 @@ CATEGORIES: List[CategoryConfig] = [
         name="QR Codes 3D",
         name_fr="QR Codes 3D",
         icon="QrCode",
-        description="Generate custom 3D QR codes"
+        description="Générez des QR codes 3D personnalisés"
     )
 ]
 
