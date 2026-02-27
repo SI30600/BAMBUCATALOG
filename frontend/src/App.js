@@ -1746,6 +1746,281 @@ const AlpineGrilleGenerator = () => {
   );
 };
 
+// Dev Tools Page
+const DevToolsPage = () => {
+  const navigate = useNavigate();
+  const [placeId, setPlaceId] = useState("");
+  const [copied, setCopied] = useState(false);
+  
+  const googleReviewUrl = placeId 
+    ? `https://search.google.com/local/writereview?placeid=${placeId}`
+    : "";
+
+  const handleCopy = () => {
+    if (googleReviewUrl) {
+      navigator.clipboard.writeText(googleReviewUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const devLinks = [
+    {
+      id: "unitlink",
+      name: "Unit.link",
+      description: "Création de liens NFC et modules Google",
+      url: "https://unit.link/signup",
+      icon: Link,
+      color: "purple"
+    },
+    {
+      id: "github",
+      name: "GitHub",
+      description: "Hébergement de code et modules",
+      url: "https://github.com/signup",
+      icon: Github,
+      color: "zinc"
+    },
+    {
+      id: "enbizcard",
+      name: "EnBizCard",
+      description: "Générateur de cartes de visite digitales",
+      url: "https://enbizcard.vishnuraghav.com/",
+      icon: CreditCard,
+      color: "cyan"
+    },
+    {
+      id: "placeid",
+      name: "Place ID Finder",
+      description: "Trouver le Place ID Google d'une entreprise",
+      url: "https://developers.google.com/maps/documentation/javascript/examples/places-placeid-finder",
+      icon: MapPin,
+      color: "red"
+    }
+  ];
+
+  const emailServices = [
+    {
+      id: "protonmail",
+      name: "ProtonMail",
+      description: "Email sécurisé et rapide",
+      url: "https://account.proton.me/signup",
+      time: "~2 min"
+    },
+    {
+      id: "gmail",
+      name: "Gmail",
+      description: "Google Mail",
+      url: "https://accounts.google.com/signup",
+      time: "~3 min"
+    },
+    {
+      id: "tutanota",
+      name: "Tutanota",
+      description: "Email chiffré allemand",
+      url: "https://app.tuta.com/signup",
+      time: "~2 min"
+    },
+    {
+      id: "yahoo",
+      name: "Yahoo Mail",
+      description: "Email classique",
+      url: "https://login.yahoo.com/account/create",
+      time: "~2 min"
+    },
+    {
+      id: "zoho",
+      name: "Zoho Mail",
+      description: "Email professionnel gratuit",
+      url: "https://www.zoho.com/mail/signup.html",
+      time: "~3 min"
+    }
+  ];
+
+  const colorClasses = {
+    purple: "border-purple-500/50 hover:border-purple-500 hover:bg-purple-500/10",
+    zinc: "border-zinc-600 hover:border-zinc-500 hover:bg-zinc-800",
+    cyan: "border-cyan-500/50 hover:border-cyan-500 hover:bg-cyan-500/10",
+    red: "border-red-500/50 hover:border-red-500 hover:bg-red-500/10",
+  };
+
+  return (
+    <div className="min-h-screen bg-void">
+      {/* Header */}
+      <header className="p-6 md:p-8 border-b border-zinc-800">
+        <div className="max-w-4xl mx-auto">
+          <button
+            data-testid="back-from-devtools"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-6"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm uppercase tracking-wider">Retour</span>
+          </button>
+          
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            <span className="text-orange-400">Outils Dev</span> & Liens Utiles
+          </h1>
+          <p className="text-zinc-400 mt-2">
+            Accès rapide aux services pour la création de produits NFC
+          </p>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto p-6 md:p-8 space-y-10">
+        
+        {/* Quick Links Section */}
+        <section>
+          <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+            <Link className="w-5 h-5 text-orange-400" />
+            Liens Rapides
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {devLinks.map((link) => {
+              const Icon = link.icon;
+              return (
+                <a
+                  key={link.id}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid={`devlink-${link.id}`}
+                  className={`glass rounded-xl border p-5 transition-all group ${colorClasses[link.color]}`}
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <Icon className="w-6 h-6 text-zinc-400 group-hover:text-white transition-colors" />
+                      <div>
+                        <h3 className="font-bold text-white">{link.name}</h3>
+                        <p className="text-zinc-500 text-sm">{link.description}</p>
+                      </div>
+                    </div>
+                    <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-zinc-400" />
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Google Review Link Generator */}
+        <section>
+          <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+            <Star className="w-5 h-5 text-yellow-400" />
+            Générateur Lien Avis Google
+          </h2>
+          <div className="glass rounded-xl border border-yellow-500/30 p-6">
+            <p className="text-zinc-400 text-sm mb-4">
+              1. Trouvez votre Place ID avec le lien ci-dessus<br/>
+              2. Collez-le ici pour générer le lien d'avis
+            </p>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Place ID de l'entreprise
+                </label>
+                <input
+                  data-testid="placeid-input"
+                  type="text"
+                  placeholder="ChIJ..."
+                  value={placeId}
+                  onChange={(e) => setPlaceId(e.target.value)}
+                  className="w-full px-4 py-3 rounded-lg input-cyber"
+                />
+              </div>
+
+              {googleReviewUrl && (
+                <div className="space-y-2">
+                  <label className="text-xs uppercase tracking-widest text-zinc-500 block">
+                    Lien généré
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      value={googleReviewUrl}
+                      className="flex-1 px-4 py-3 rounded-lg bg-zinc-900 border border-zinc-700 text-yellow-400 font-mono text-sm"
+                    />
+                    <button
+                      data-testid="copy-review-link"
+                      onClick={handleCopy}
+                      className={`px-4 py-3 rounded-lg border font-bold uppercase text-sm transition-all ${
+                        copied 
+                          ? "bg-green-500 border-green-500 text-black" 
+                          : "border-yellow-500 text-yellow-400 hover:bg-yellow-500 hover:text-black"
+                      }`}
+                    >
+                      {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
+                    </button>
+                  </div>
+                  <a
+                    href={googleReviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-yellow-400 hover:text-yellow-300 text-sm mt-2"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Tester le lien
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Email Services Section */}
+        <section>
+          <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+            <Mail className="w-5 h-5 text-green-400" />
+            Création Email Rapide
+          </h2>
+          <p className="text-zinc-500 text-sm mb-4">
+            Services rapides pour créer une boîte mail (évite Microsoft qui est lent)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {emailServices.map((service) => (
+              <a
+                key={service.id}
+                href={service.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid={`email-${service.id}`}
+                className="glass rounded-lg border border-zinc-800 p-4 hover:border-green-500/50 hover:bg-green-500/5 transition-all group"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="font-bold text-white">{service.name}</h3>
+                  <span className="text-xs text-green-400 bg-green-500/10 px-2 py-1 rounded">
+                    {service.time}
+                  </span>
+                </div>
+                <p className="text-zinc-500 text-xs">{service.description}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* Pro Tips */}
+        <section className="glass rounded-xl border border-orange-500/30 p-6">
+          <h3 className="text-orange-400 font-bold mb-3 flex items-center gap-2">
+            <Terminal className="w-5 h-5" />
+            Workflow Recommandé
+          </h3>
+          <ol className="text-zinc-400 text-sm space-y-2 list-decimal list-inside">
+            <li>Créer un compte <strong className="text-white">Unit.link</strong> pour gérer vos tags NFC</li>
+            <li>Trouver le <strong className="text-white">Place ID</strong> de l'entreprise cliente</li>
+            <li>Générer le lien d'avis Google avec l'outil ci-dessus</li>
+            <li>Programmer le tag NFC avec ce lien</li>
+            <li>Imprimer le support avec votre Bambu Lab</li>
+            <li>Créer une carte de visite digitale avec <strong className="text-white">EnBizCard</strong> si besoin</li>
+          </ol>
+        </section>
+
+      </main>
+    </div>
+  );
+};
+
 // Main App
 function App() {
   return (
