@@ -4,7 +4,7 @@ import {
   Key, Gamepad2, Cog, Sparkles, Wrench, QrCode, 
   Download, Heart, Search, ArrowLeft, ChevronRight,
   Loader2, RefreshCw, Scale3D, Layers, Box as BoxIcon, RotateCcw,
-  Star, Wifi, Car
+  Star, Wifi, Car, Terminal, ExternalLink, Mail, Github, CreditCard, MapPin, Link, Copy, Check
 } from "lucide-react";
 import axios from "axios";
 import "@/App.css";
