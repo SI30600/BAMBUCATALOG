@@ -1477,6 +1477,259 @@ const NFCWifiGenerator = () => {
   );
 };
 
+// Alpine Grille Generator Page
+const AlpineGrilleGenerator = () => {
+  const navigate = useNavigate();
+  const [model, setModel] = useState("A610");
+  const [partType, setPartType] = useState("grille_arriere");
+  const [width, setWidth] = useState(200);
+  const [height, setHeight] = useState(80);
+  const [depth, setDepth] = useState(5);
+  const [meshSize, setMeshSize] = useState(8);
+  const [borderThickness, setBorderThickness] = useState(3);
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerate = async () => {
+    setGenerating(true);
+    try {
+      const response = await axios.post(
+        `${API}/generate/alpine-grille`,
+        { 
+          model,
+          part_type: partType,
+          width, 
+          height, 
+          depth,
+          mesh_size: meshSize,
+          border_thickness: borderThickness
+        },
+        { responseType: "blob" }
+      );
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `alpine_${model}_${partType}.stl`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Generation error:", error);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const modelInfo = {
+    A310: { years: "1971-1984", desc: "Berlinette V6" },
+    GTA: { years: "1985-1991", desc: "V6 Turbo" },
+    A610: { years: "1991-1995", desc: "V6 Turbo 250ch" }
+  };
+
+  const partTypes = [
+    { id: "grille_arriere", name: "Grille arrière entre feux" },
+    { id: "grille_ventilation", name: "Grille ventilation" },
+    { id: "cache_feux", name: "Cache feux" },
+    { id: "enjoliveur", name: "Enjoliveur roue" }
+  ];
+
+  return (
+    <div className="min-h-screen bg-void">
+      {/* Header */}
+      <header className="p-6 md:p-8 border-b border-zinc-800">
+        <div className="max-w-4xl mx-auto">
+          <button
+            data-testid="back-from-alpine"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-6"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm uppercase tracking-wider">Retour</span>
+          </button>
+          
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            Générateur <span className="text-blue-400">Pièces Alpine</span>
+          </h1>
+          <p className="text-zinc-400 mt-2">
+            Créez des pièces personnalisées pour votre Renault Alpine A310, GTA ou A610
+          </p>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto p-6 md:p-8">
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Preview */}
+          <div className="h-80 md:h-[500px] glass rounded-xl border border-zinc-800 canvas-container">
+            <Model3DPreview />
+          </div>
+
+          {/* Controls */}
+          <div className="space-y-5">
+            {/* Model Selection */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Modèle Alpine
+              </label>
+              <div className="flex gap-2">
+                {["A310", "GTA", "A610"].map((m) => (
+                  <button
+                    key={m}
+                    data-testid={`alpine-model-${m}`}
+                    onClick={() => setModel(m)}
+                    className={`flex-1 py-3 px-3 rounded-lg border text-sm font-bold uppercase tracking-wider transition-all ${
+                      model === m 
+                        ? "border-blue-500 bg-blue-500/10 text-blue-400" 
+                        : "border-zinc-700 text-zinc-500 hover:border-zinc-600"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+              <p className="text-zinc-600 text-xs mt-2">
+                {modelInfo[model].desc} ({modelInfo[model].years})
+              </p>
+            </div>
+
+            {/* Part Type Selection */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Type de pièce
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {partTypes.map((pt) => (
+                  <button
+                    key={pt.id}
+                    data-testid={`alpine-part-${pt.id}`}
+                    onClick={() => setPartType(pt.id)}
+                    className={`py-2 px-3 rounded-lg border text-xs uppercase tracking-wider transition-all text-left ${
+                      partType === pt.id 
+                        ? "border-blue-500 bg-blue-500/10 text-blue-400" 
+                        : "border-zinc-700 text-zinc-500 hover:border-zinc-600"
+                    }`}
+                  >
+                    {pt.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Dimensions */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Largeur: {width}mm
+                </label>
+                <input
+                  data-testid="alpine-width-slider"
+                  type="range"
+                  min="100"
+                  max="400"
+                  value={width}
+                  onChange={(e) => setWidth(parseInt(e.target.value))}
+                  className="w-full accent-blue-500"
+                />
+              </div>
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Hauteur: {height}mm
+                </label>
+                <input
+                  data-testid="alpine-height-slider"
+                  type="range"
+                  min="30"
+                  max="200"
+                  value={height}
+                  onChange={(e) => setHeight(parseInt(e.target.value))}
+                  className="w-full accent-blue-500"
+                />
+              </div>
+            </div>
+
+            {/* Depth & Mesh */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Épaisseur: {depth}mm
+                </label>
+                <input
+                  data-testid="alpine-depth-slider"
+                  type="range"
+                  min="2"
+                  max="15"
+                  value={depth}
+                  onChange={(e) => setDepth(parseInt(e.target.value))}
+                  className="w-full accent-purple-500"
+                />
+              </div>
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Taille mailles: {meshSize}mm
+                </label>
+                <input
+                  data-testid="alpine-mesh-slider"
+                  type="range"
+                  min="3"
+                  max="20"
+                  value={meshSize}
+                  onChange={(e) => setMeshSize(parseInt(e.target.value))}
+                  className="w-full accent-cyan-500"
+                />
+              </div>
+            </div>
+
+            {/* Border Thickness */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Épaisseur bordure: {borderThickness}mm
+              </label>
+              <input
+                data-testid="alpine-border-slider"
+                type="range"
+                min="2"
+                max="10"
+                value={borderThickness}
+                onChange={(e) => setBorderThickness(parseInt(e.target.value))}
+                className="w-full accent-pink-500"
+              />
+            </div>
+
+            {/* Generate Button */}
+            <button
+              data-testid="generate-alpine-button"
+              onClick={handleGenerate}
+              disabled={generating}
+              className="w-full py-4 rounded-lg bg-blue-500 text-white font-bold uppercase tracking-wider hover:bg-blue-400 transition-all text-lg flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {generating ? (
+                <Loader2 className="w-6 h-6 animate-spin" />
+              ) : (
+                <Download className="w-6 h-6" />
+              )}
+              {generating ? "Génération..." : "Générer & Télécharger STL"}
+            </button>
+
+            {/* Info Box */}
+            <div className="glass rounded-lg border border-blue-500/30 p-4 mt-4">
+              <h4 className="text-blue-400 font-bold text-sm mb-2 flex items-center gap-2">
+                <Car className="w-4 h-4" />
+                Info Impression
+              </h4>
+              <p className="text-zinc-400 text-xs">
+                Recommandations pour pièces auto :<br/>
+                • Filament PETG ou ABS pour résistance thermique<br/>
+                • Remplissage 40-60% pour solidité<br/>
+                • Orientation d'impression horizontale
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
 // Main App
 function App() {
   return (
@@ -1489,6 +1742,7 @@ function App() {
           <Route path="/generator/keychain" element={<KeychainGenerator />} />
           <Route path="/generator/nfc-google" element={<NFCGoogleGenerator />} />
           <Route path="/generator/nfc-wifi" element={<NFCWifiGenerator />} />
+          <Route path="/generator/alpine-grille" element={<AlpineGrilleGenerator />} />
         </Routes>
       </BrowserRouter>
     </div>
