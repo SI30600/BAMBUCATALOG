@@ -993,6 +993,473 @@ const KeychainGenerator = () => {
   );
 };
 
+// NFC Google Reviews Generator Page
+const NFCGoogleGenerator = () => {
+  const navigate = useNavigate();
+  const [businessName, setBusinessName] = useState("");
+  const [googlePlaceId, setGooglePlaceId] = useState("");
+  const [shape, setShape] = useState("card");
+  const [width, setWidth] = useState(85);
+  const [height, setHeight] = useState(55);
+  const [depth, setDepth] = useState(3);
+  const [nfcSlotDiameter, setNfcSlotDiameter] = useState(25);
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerate = async () => {
+    if (!businessName.trim()) return;
+    
+    setGenerating(true);
+    try {
+      const response = await axios.post(
+        `${API}/generate/nfc-google`,
+        { 
+          business_name: businessName, 
+          google_place_id: googlePlaceId,
+          shape,
+          width, 
+          height, 
+          depth, 
+          nfc_slot_diameter: nfcSlotDiameter 
+        },
+        { responseType: "blob" }
+      );
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `nfc_google_${businessName.replace(/[^a-z0-9]/gi, "_")}.stl`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Generation error:", error);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-void">
+      {/* Header */}
+      <header className="p-6 md:p-8 border-b border-zinc-800">
+        <div className="max-w-4xl mx-auto">
+          <button
+            data-testid="back-from-nfc-google"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-6"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm uppercase tracking-wider">Retour</span>
+          </button>
+          
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            Générateur <span className="text-yellow-400">NFC Avis Google</span>
+          </h1>
+          <p className="text-zinc-400 mt-2">
+            Créez un support NFC pour collecter des avis Google - un tap et vos clients laissent un avis !
+          </p>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto p-6 md:p-8">
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Preview */}
+          <div className="h-80 md:h-[450px] glass rounded-xl border border-zinc-800 canvas-container">
+            <Model3DPreview />
+          </div>
+
+          {/* Controls */}
+          <div className="space-y-5">
+            {/* Business Name */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Nom du commerce
+              </label>
+              <input
+                data-testid="nfc-google-business-input"
+                type="text"
+                placeholder="Ma Boutique, Mon Restaurant..."
+                value={businessName}
+                onChange={(e) => setBusinessName(e.target.value)}
+                className="w-full px-4 py-3 rounded-lg input-cyber"
+              />
+            </div>
+
+            {/* Google Place ID (optional) */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Google Place ID (optionnel)
+              </label>
+              <input
+                data-testid="nfc-google-placeid-input"
+                type="text"
+                placeholder="ChIJ..."
+                value={googlePlaceId}
+                onChange={(e) => setGooglePlaceId(e.target.value)}
+                className="w-full px-4 py-3 rounded-lg input-cyber"
+              />
+              <p className="text-zinc-600 text-xs mt-1">Pour programmer le tag NFC</p>
+            </div>
+
+            {/* Shape Selection */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Forme
+              </label>
+              <div className="flex gap-3">
+                {["card", "circle", "stand"].map((s) => (
+                  <button
+                    key={s}
+                    data-testid={`nfc-google-shape-${s}`}
+                    onClick={() => setShape(s)}
+                    className={`flex-1 py-2 px-3 rounded-lg border text-sm uppercase tracking-wider transition-all ${
+                      shape === s 
+                        ? "border-yellow-500 bg-yellow-500/10 text-yellow-400" 
+                        : "border-zinc-700 text-zinc-500 hover:border-zinc-600"
+                    }`}
+                  >
+                    {s === "card" ? "Carte" : s === "circle" ? "Rond" : "Support"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Dimensions */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Largeur: {width}mm
+                </label>
+                <input
+                  data-testid="nfc-google-width-slider"
+                  type="range"
+                  min="50"
+                  max="120"
+                  value={width}
+                  onChange={(e) => setWidth(parseInt(e.target.value))}
+                  className="w-full accent-yellow-500"
+                />
+              </div>
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Hauteur: {height}mm
+                </label>
+                <input
+                  data-testid="nfc-google-height-slider"
+                  type="range"
+                  min="30"
+                  max="100"
+                  value={height}
+                  onChange={(e) => setHeight(parseInt(e.target.value))}
+                  className="w-full accent-yellow-500"
+                />
+              </div>
+            </div>
+
+            {/* NFC Slot */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Diamètre emplacement NFC: {nfcSlotDiameter}mm
+              </label>
+              <input
+                data-testid="nfc-google-slot-slider"
+                type="range"
+                min="20"
+                max="35"
+                value={nfcSlotDiameter}
+                onChange={(e) => setNfcSlotDiameter(parseInt(e.target.value))}
+                className="w-full accent-orange-500"
+              />
+            </div>
+
+            {/* Generate Button */}
+            <button
+              data-testid="generate-nfc-google-button"
+              onClick={handleGenerate}
+              disabled={!businessName.trim() || generating}
+              className="w-full py-4 rounded-lg bg-yellow-500 text-black font-bold uppercase tracking-wider hover:bg-yellow-400 transition-all text-lg flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {generating ? (
+                <Loader2 className="w-6 h-6 animate-spin" />
+              ) : (
+                <Download className="w-6 h-6" />
+              )}
+              {generating ? "Génération..." : "Générer & Télécharger STL"}
+            </button>
+
+            {/* Info Box */}
+            <div className="glass rounded-lg border border-yellow-500/30 p-4 mt-4">
+              <h4 className="text-yellow-400 font-bold text-sm mb-2 flex items-center gap-2">
+                <Star className="w-4 h-4" />
+                Astuce Pro
+              </h4>
+              <p className="text-zinc-400 text-xs">
+                Programmez votre tag NFC avec le lien: <br/>
+                <code className="text-yellow-300">https://search.google.com/local/writereview?placeid=VOTRE_PLACE_ID</code>
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// NFC WiFi Generator Page
+const NFCWifiGenerator = () => {
+  const navigate = useNavigate();
+  const [ssid, setSsid] = useState("");
+  const [password, setPassword] = useState("");
+  const [securityType, setSecurityType] = useState("WPA2");
+  const [shape, setShape] = useState("card");
+  const [width, setWidth] = useState(85);
+  const [height, setHeight] = useState(55);
+  const [depth, setDepth] = useState(3);
+  const [nfcSlotDiameter, setNfcSlotDiameter] = useState(25);
+  const [generating, setGenerating] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleGenerate = async () => {
+    if (!ssid.trim()) return;
+    
+    setGenerating(true);
+    try {
+      const response = await axios.post(
+        `${API}/generate/nfc-wifi`,
+        { 
+          ssid, 
+          password,
+          security_type: securityType,
+          shape,
+          width, 
+          height, 
+          depth, 
+          nfc_slot_diameter: nfcSlotDiameter 
+        },
+        { responseType: "blob" }
+      );
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `nfc_wifi_${ssid.replace(/[^a-z0-9]/gi, "_")}.stl`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Generation error:", error);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  // Generate WiFi config string for NFC programming
+  const wifiConfigString = `WIFI:T:${securityType};S:${ssid};P:${password};;`;
+
+  return (
+    <div className="min-h-screen bg-void">
+      {/* Header */}
+      <header className="p-6 md:p-8 border-b border-zinc-800">
+        <div className="max-w-4xl mx-auto">
+          <button
+            data-testid="back-from-nfc-wifi"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-6"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm uppercase tracking-wider">Retour</span>
+          </button>
+          
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            Générateur <span className="text-green-400">NFC Connexion WiFi</span>
+          </h1>
+          <p className="text-zinc-400 mt-2">
+            Créez un support NFC pour connecter les téléphones au WiFi en un tap !
+          </p>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto p-6 md:p-8">
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Preview */}
+          <div className="h-80 md:h-[450px] glass rounded-xl border border-zinc-800 canvas-container">
+            <Model3DPreview />
+          </div>
+
+          {/* Controls */}
+          <div className="space-y-5">
+            {/* SSID */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Nom du réseau WiFi (SSID)
+              </label>
+              <input
+                data-testid="nfc-wifi-ssid-input"
+                type="text"
+                placeholder="MonWiFi"
+                value={ssid}
+                onChange={(e) => setSsid(e.target.value)}
+                className="w-full px-4 py-3 rounded-lg input-cyber"
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Mot de passe WiFi
+              </label>
+              <div className="relative">
+                <input
+                  data-testid="nfc-wifi-password-input"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 rounded-lg input-cyber pr-20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 text-xs uppercase"
+                >
+                  {showPassword ? "Masquer" : "Afficher"}
+                </button>
+              </div>
+            </div>
+
+            {/* Security Type */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Type de sécurité
+              </label>
+              <div className="flex gap-2">
+                {["WPA2", "WPA", "WEP", "nopass"].map((sec) => (
+                  <button
+                    key={sec}
+                    data-testid={`nfc-wifi-security-${sec}`}
+                    onClick={() => setSecurityType(sec)}
+                    className={`flex-1 py-2 px-2 rounded-lg border text-xs uppercase tracking-wider transition-all ${
+                      securityType === sec 
+                        ? "border-green-500 bg-green-500/10 text-green-400" 
+                        : "border-zinc-700 text-zinc-500 hover:border-zinc-600"
+                    }`}
+                  >
+                    {sec === "nopass" ? "Ouvert" : sec}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Shape Selection */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Forme
+              </label>
+              <div className="flex gap-3">
+                {["card", "circle", "keychain"].map((s) => (
+                  <button
+                    key={s}
+                    data-testid={`nfc-wifi-shape-${s}`}
+                    onClick={() => setShape(s)}
+                    className={`flex-1 py-2 px-3 rounded-lg border text-sm uppercase tracking-wider transition-all ${
+                      shape === s 
+                        ? "border-green-500 bg-green-500/10 text-green-400" 
+                        : "border-zinc-700 text-zinc-500 hover:border-zinc-600"
+                    }`}
+                  >
+                    {s === "card" ? "Carte" : s === "circle" ? "Rond" : "Porte-clés"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Dimensions */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Largeur: {width}mm
+                </label>
+                <input
+                  data-testid="nfc-wifi-width-slider"
+                  type="range"
+                  min="50"
+                  max="120"
+                  value={width}
+                  onChange={(e) => setWidth(parseInt(e.target.value))}
+                  className="w-full accent-green-500"
+                />
+              </div>
+              <div>
+                <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                  Hauteur: {height}mm
+                </label>
+                <input
+                  data-testid="nfc-wifi-height-slider"
+                  type="range"
+                  min="30"
+                  max="100"
+                  value={height}
+                  onChange={(e) => setHeight(parseInt(e.target.value))}
+                  className="w-full accent-green-500"
+                />
+              </div>
+            </div>
+
+            {/* NFC Slot */}
+            <div>
+              <label className="text-xs uppercase tracking-widest text-zinc-500 mb-2 block">
+                Diamètre emplacement NFC: {nfcSlotDiameter}mm
+              </label>
+              <input
+                data-testid="nfc-wifi-slot-slider"
+                type="range"
+                min="20"
+                max="35"
+                value={nfcSlotDiameter}
+                onChange={(e) => setNfcSlotDiameter(parseInt(e.target.value))}
+                className="w-full accent-teal-500"
+              />
+            </div>
+
+            {/* Generate Button */}
+            <button
+              data-testid="generate-nfc-wifi-button"
+              onClick={handleGenerate}
+              disabled={!ssid.trim() || generating}
+              className="w-full py-4 rounded-lg bg-green-500 text-black font-bold uppercase tracking-wider hover:bg-green-400 transition-all text-lg flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {generating ? (
+                <Loader2 className="w-6 h-6 animate-spin" />
+              ) : (
+                <Download className="w-6 h-6" />
+              )}
+              {generating ? "Génération..." : "Générer & Télécharger STL"}
+            </button>
+
+            {/* WiFi Config Info */}
+            {ssid && (
+              <div className="glass rounded-lg border border-green-500/30 p-4 mt-4">
+                <h4 className="text-green-400 font-bold text-sm mb-2 flex items-center gap-2">
+                  <Wifi className="w-4 h-4" />
+                  Configuration NFC
+                </h4>
+                <p className="text-zinc-400 text-xs mb-2">
+                  Programmez votre tag NFC avec cette chaîne WiFi :
+                </p>
+                <code className="text-green-300 text-xs bg-zinc-900 p-2 rounded block break-all">
+                  {wifiConfigString}
+                </code>
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
 // Main App
 function App() {
   return (
@@ -1003,6 +1470,8 @@ function App() {
           <Route path="/catalog" element={<CatalogPage />} />
           <Route path="/generator/qrcode" element={<QRCodeGenerator />} />
           <Route path="/generator/keychain" element={<KeychainGenerator />} />
+          <Route path="/generator/nfc-google" element={<NFCGoogleGenerator />} />
+          <Route path="/generator/nfc-wifi" element={<NFCWifiGenerator />} />
         </Routes>
       </BrowserRouter>
     </div>
