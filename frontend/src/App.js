@@ -2034,6 +2034,7 @@ function App() {
           <Route path="/generator/nfc-google" element={<NFCGoogleGenerator />} />
           <Route path="/generator/nfc-wifi" element={<NFCWifiGenerator />} />
           <Route path="/generator/alpine-grille" element={<AlpineGrilleGenerator />} />
+          <Route path="/tools/dev" element={<DevToolsPage />} />
         </Routes>
       </BrowserRouter>
     </div>
