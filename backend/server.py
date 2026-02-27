@@ -416,6 +416,79 @@ SAMPLE_MODELS = [
         "thumbnail_url": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400",
         "likes": 2100,
         "downloads": 1765
+    },
+    # Alpine / Auto Parts
+    {
+        "name": "Grille Arrière Alpine A610",
+        "description": "Grille arrière entre feux pour Renault Alpine A610 (1991-1995) - Remplacement pièce d'origine",
+        "theme": "all",
+        "category": "auto_alpine",
+        "thumbnail_url": "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400",
+        "likes": 876,
+        "downloads": 543
+    },
+    {
+        "name": "Grille Ventilation Alpine GTA",
+        "description": "Grille de ventilation arrière pour Alpine GTA V6 Turbo (1985-1991)",
+        "theme": "all",
+        "category": "auto_alpine",
+        "thumbnail_url": "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400",
+        "likes": 654,
+        "downloads": 432
+    },
+    {
+        "name": "Cache Feux Alpine A310",
+        "description": "Cache protecteur pour feux arrière Alpine A310 V6 (1976-1984)",
+        "theme": "all",
+        "category": "auto_alpine",
+        "thumbnail_url": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400",
+        "likes": 543,
+        "downloads": 321
+    },
+    {
+        "name": "Enjoliveur Roue Alpine",
+        "description": "Réplique enjoliveur central pour jantes Alpine A610/GTA",
+        "theme": "all",
+        "category": "auto_alpine",
+        "thumbnail_url": "https://images.unsplash.com/photo-1489824904134-891ab64532f1?w=400",
+        "likes": 987,
+        "downloads": 765
+    },
+    {
+        "name": "Support Plaque Alpine A610",
+        "description": "Support plaque d'immatriculation personnalisé style Alpine A610",
+        "theme": "all",
+        "category": "auto_alpine",
+        "thumbnail_url": "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=400",
+        "likes": 432,
+        "downloads": 287
+    },
+    {
+        "name": "Bouton Climatisation Alpine",
+        "description": "Bouton de commande climatisation pour Alpine GTA/A610 - remplacement",
+        "theme": "all",
+        "category": "auto_alpine",
+        "thumbnail_url": "https://images.unsplash.com/photo-1489824904134-891ab64532f1?w=400",
+        "likes": 765,
+        "downloads": 543
+    },
+    {
+        "name": "Grille Calandre Universelle",
+        "description": "Grille de calandre style sport - adaptable",
+        "theme": "all",
+        "category": "auto_parts",
+        "thumbnail_url": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400",
+        "likes": 1234,
+        "downloads": 876
+    },
+    {
+        "name": "Support Téléphone Voiture",
+        "description": "Support téléphone tableau de bord - fixation ventilation",
+        "theme": "all",
+        "category": "auto_parts",
+        "thumbnail_url": "https://images.unsplash.com/photo-1489824904134-891ab64532f1?w=400",
+        "likes": 2100,
+        "downloads": 1654
     }
 ]
 
