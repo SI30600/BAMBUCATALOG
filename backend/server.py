@@ -178,6 +178,20 @@ CATEGORIES: List[CategoryConfig] = [
         description="Practical tools and holders"
     ),
     CategoryConfig(
+        id="nfc_google",
+        name="NFC Google Reviews",
+        name_fr="NFC Avis Google",
+        icon="Star",
+        description="NFC tags for Google reviews and business info"
+    ),
+    CategoryConfig(
+        id="nfc_wifi",
+        name="NFC WiFi Connect",
+        name_fr="NFC Connexion WiFi",
+        icon="Wifi",
+        description="NFC tags for instant WiFi connection"
+    ),
+    CategoryConfig(
         id="qrcode",
         name="QR Codes 3D",
         name_fr="QR Codes 3D",
