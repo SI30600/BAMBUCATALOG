@@ -234,6 +234,13 @@ CATEGORIES: List[CategoryConfig] = [
         description="Pièces automobiles diverses"
     ),
     CategoryConfig(
+        id="dev_tools",
+        name="Dev Tools",
+        name_fr="Outils Dev",
+        icon="Terminal",
+        description="Liens et outils utiles pour développeurs"
+    ),
+    CategoryConfig(
         id="qrcode",
         name="QR Codes 3D",
         name_fr="QR Codes 3D",
