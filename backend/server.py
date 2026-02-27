@@ -83,6 +83,25 @@ class KeychainRequest(BaseModel):
     depth: float = 3.0  # mm
     hole_diameter: float = 4.0  # mm
 
+class NFCGoogleRequest(BaseModel):
+    business_name: str
+    google_place_id: str = ""  # Optional Google Place ID
+    shape: str = "card"  # card, circle, stand
+    width: float = 85.0  # mm (standard card size)
+    height: float = 55.0  # mm
+    depth: float = 3.0  # mm
+    nfc_slot_diameter: float = 25.0  # mm for NFC tag
+
+class NFCWifiRequest(BaseModel):
+    ssid: str
+    password: str = ""
+    security_type: str = "WPA"  # WPA, WPA2, WEP, nopass
+    shape: str = "card"  # card, circle, keychain
+    width: float = 85.0  # mm
+    height: float = 55.0  # mm
+    depth: float = 3.0  # mm
+    nfc_slot_diameter: float = 25.0  # mm
+
 class SearchParams(BaseModel):
     query: str
     theme: Optional[str] = None
