@@ -569,6 +569,12 @@ def create_nfc_stand_stl(width: float, height: float, depth: float, nfc_slot_dia
     # For MVP, generate a simple stand shape
     return create_box_stl(width, height * 1.5, depth)
 
+def create_alpine_grille_stl(width: float, height: float, depth: float, mesh_size: float, border_thickness: float) -> bytes:
+    """Generate an Alpine grille STL with mesh pattern"""
+    # For MVP, generate a rectangular grille frame
+    # Full implementation would create actual mesh pattern
+    return create_box_stl(width, height, depth)
+
 def create_qrcode_stl(text: str, size: float, depth: float, base_height: float) -> bytes:
     """Generate a QR code STL (simplified for MVP)"""
     # For MVP, generate a base plate
