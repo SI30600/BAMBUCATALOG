@@ -123,7 +123,7 @@ THEMES: List[ThemeConfig] = [
         id="manga",
         name="Manga & Anime",
         name_fr="Manga & Anime",
-        description="Figurines and characters from popular manga and anime series",
+        description="Figurines et personnages de séries manga et anime populaires",
         image_url="https://images.unsplash.com/photo-1718202384239-8de0147482c7?w=800",
         color="#FF6B6B"
     ),
@@ -131,7 +131,7 @@ THEMES: List[ThemeConfig] = [
         id="dragons",
         name="Dragons & Fantasy",
         name_fr="Dragons & Fantaisie",
-        description="Mythical creatures, dragons, and fantasy elements",
+        description="Créatures mythiques, dragons et éléments fantastiques",
         image_url="https://images.unsplash.com/photo-1577493340887-b7bfff550145?w=800",
         color="#9B59B6"
     ),
@@ -139,7 +139,7 @@ THEMES: List[ThemeConfig] = [
         id="japanese",
         name="Japanese Culture",
         name_fr="Culture Japonaise",
-        description="Traditional Japanese items, temples, and cultural artifacts",
+        description="Objets traditionnels japonais, temples et artefacts culturels",
         image_url="https://images.unsplash.com/photo-1613488330046-00cad99a81e1?w=800",
         color="#E74C3C"
     ),
@@ -147,7 +147,7 @@ THEMES: List[ThemeConfig] = [
         id="cartoons",
         name="Classic Cartoons",
         name_fr="Dessins Animés Cultes",
-        description="Characters from beloved classic cartoons and animations",
+        description="Personnages de dessins animés et animations classiques",
         image_url="https://images.unsplash.com/photo-1608889825205-eebdb9fc5806?w=800",
         color="#3498DB"
     ),
@@ -155,7 +155,7 @@ THEMES: List[ThemeConfig] = [
         id="scifi",
         name="Sci-Fi & Robots",
         name_fr="Sci-Fi & Robots",
-        description="Futuristic designs, robots, and science fiction models",
+        description="Designs futuristes, robots et modèles de science-fiction",
         image_url="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800",
         color="#00F0FF"
     ),
@@ -163,7 +163,7 @@ THEMES: List[ThemeConfig] = [
         id="all",
         name="All Themes",
         name_fr="Tous les Thèmes",
-        description="Browse all available 3D models",
+        description="Parcourez tous les modèles 3D disponibles",
         image_url="https://images.unsplash.com/photo-1631645117430-7322cadd1d20?w=800",
         color="#BD00FF"
     )
