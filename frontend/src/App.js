@@ -289,6 +289,126 @@ const ThemeSelector = () => {
           </div>
         </div>
       </section>
+
+      {/* Favorites Section */}
+      <section className="px-6 md:px-8 pb-16">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+            <Heart className="w-6 h-6 text-pink-500" />
+            Mes Favoris
+          </h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* NFC Avis Google */}
+            <button
+              data-testid="fav-nfc-google"
+              onClick={() => navigate("/generator/nfc-google")}
+              className="glass rounded-xl border border-yellow-500/30 p-5 text-left hover:border-yellow-500 hover:bg-yellow-500/5 transition-all group"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                  <Star className="w-5 h-5 text-yellow-400" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-white">NFC Avis Google</h3>
+                  <p className="text-zinc-500 text-xs">Collectez des avis clients</p>
+                </div>
+              </div>
+              <p className="text-zinc-400 text-sm">
+                Créez des supports NFC pour rediriger vos clients vers vos avis Google en un tap
+              </p>
+            </button>
+
+            {/* NFC WiFi */}
+            <button
+              data-testid="fav-nfc-wifi"
+              onClick={() => navigate("/generator/nfc-wifi")}
+              className="glass rounded-xl border border-green-500/30 p-5 text-left hover:border-green-500 hover:bg-green-500/5 transition-all group"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
+                  <Wifi className="w-5 h-5 text-green-400" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-white">NFC Connexion WiFi</h3>
+                  <p className="text-zinc-500 text-xs">Tap & Connect</p>
+                </div>
+              </div>
+              <p className="text-zinc-400 text-sm">
+                Permettez à vos clients de se connecter au WiFi instantanément
+              </p>
+            </button>
+
+            {/* Outils Dev */}
+            <button
+              data-testid="fav-dev-tools"
+              onClick={() => navigate("/tools/dev")}
+              className="glass rounded-xl border border-orange-500/30 p-5 text-left hover:border-orange-500 hover:bg-orange-500/5 transition-all group"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-lg bg-orange-500/20 flex items-center justify-center">
+                  <Terminal className="w-5 h-5 text-orange-400" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-white">Outils Dev</h3>
+                  <p className="text-zinc-500 text-xs">Liens & générateurs</p>
+                </div>
+              </div>
+              <p className="text-zinc-400 text-sm">
+                Unit.link, GitHub, Place ID Finder, création email rapide
+              </p>
+            </button>
+
+            {/* Grilles Alpine */}
+            <button
+              data-testid="fav-alpine"
+              onClick={() => navigate("/generator/alpine-grille")}
+              className="glass rounded-xl border border-blue-500/30 p-5 text-left hover:border-blue-500 hover:bg-blue-500/5 transition-all group"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                  <Car className="w-5 h-5 text-blue-400" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-white">Pièces Alpine</h3>
+                  <p className="text-zinc-500 text-xs">A310, GTA, A610</p>
+                </div>
+              </div>
+              <p className="text-zinc-400 text-sm">
+                Grilles arrière, caches feux, enjoliveurs pour votre Alpine
+              </p>
+            </button>
+          </div>
+
+          {/* Quick Access Row */}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              data-testid="fav-qrcode"
+              onClick={() => navigate("/generator/qrcode")}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg glass border border-zinc-800 text-zinc-400 hover:border-purple-500 hover:text-purple-400 transition-all"
+            >
+              <QrCode className="w-4 h-4" />
+              <span className="text-sm">QR Code 3D</span>
+            </button>
+            <button
+              data-testid="fav-keychain"
+              onClick={() => navigate("/generator/keychain")}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg glass border border-zinc-800 text-zinc-400 hover:border-cyan-500 hover:text-cyan-400 transition-all"
+            >
+              <Key className="w-4 h-4" />
+              <span className="text-sm">Porte-clés</span>
+            </button>
+            <button
+              data-testid="fav-catalog-nfc"
+              onClick={() => navigate("/catalog?theme=all")}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg glass border border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white transition-all"
+            >
+              <Layers className="w-4 h-4" />
+              <span className="text-sm">Voir tout le catalogue</span>
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
