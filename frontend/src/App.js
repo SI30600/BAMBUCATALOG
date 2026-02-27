@@ -20,6 +20,8 @@ const CATEGORY_ICONS = {
   decoration: Sparkles,
   tools: Wrench,
   qrcode: QrCode,
+  nfc_google: Star,
+  nfc_wifi: Wifi,
 };
 
 // 3D Preview Component - Pure CSS/Canvas based
