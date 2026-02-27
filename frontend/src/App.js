@@ -24,6 +24,7 @@ const CATEGORY_ICONS = {
   nfc_wifi: Wifi,
   auto_alpine: Car,
   auto_parts: Car,
+  dev_tools: Terminal,
 };
 
 // 3D Preview Component - Pure CSS/Canvas based
