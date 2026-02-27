@@ -22,6 +22,8 @@ const CATEGORY_ICONS = {
   qrcode: QrCode,
   nfc_google: Star,
   nfc_wifi: Wifi,
+  auto_alpine: Car,
+  auto_parts: Car,
 };
 
 // 3D Preview Component - Pure CSS/Canvas based
