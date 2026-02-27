@@ -496,6 +496,21 @@ const CatalogPage = () => {
                 </button>
               </div>
             </div>
+
+            {/* Auto Parts Section */}
+            <div className="mt-8">
+              <h3 className="text-xs uppercase tracking-widest text-zinc-500 mb-4">Automobile Alpine</h3>
+              <div className="space-y-2">
+                <button
+                  data-testid="generator-alpine-grille"
+                  onClick={() => navigate("/generator/alpine-grille")}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg glass border border-zinc-800 text-zinc-400 hover:border-blue-500 hover:text-blue-400 transition-all"
+                >
+                  <Car className="w-5 h-5" />
+                  <span className="text-sm">Grille Alpine</span>
+                </button>
+              </div>
+            </div>
           </aside>
 
           {/* Main Content - Models Grid */}
